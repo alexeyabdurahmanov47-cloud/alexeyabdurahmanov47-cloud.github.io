@@ -109,6 +109,13 @@ section{padding:104px 0 0}
 .hero{padding-top:100px}
 .hero .bento{grid-auto-rows:minmax(150px,auto)}
 .h-main{display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:40px}
+.h-main{isolation:isolate}
+.h-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
+.h-shade{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(100deg,rgba(40,28,200,.86) 0%,rgba(58,43,255,.62) 50%,rgba(58,43,255,.32) 100%),linear-gradient(0deg,rgba(11,10,16,.55),transparent 45%)}
+.h-vbtn{position:absolute;right:16px;bottom:16px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(11,10,16,.35);border:1px solid rgba(241,239,232,.35);color:var(--cream);cursor:pointer;transition:background .25s,border-color .25s}
+.h-vbtn:hover{background:rgba(11,10,16,.6);border-color:var(--cream)}
+.h-vbtn:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+.h-vbtn svg{width:14px;height:14px}
 .h-main h1{font-size:clamp(42px,6.2vw,86px);letter-spacing:-.045em;max-width:11ch;margin-top:22px}
 .h-main h1 em{font-style:normal;color:var(--orange)}
 .h-main p{font-size:clamp(17px,1.5vw,19px);max-width:44ch;color:rgba(241,239,232,.88);margin-top:20px}
@@ -393,6 +400,9 @@ dialog .btns{display:flex;flex-wrap:wrap;gap:10px}
   <section class="hero" aria-labelledby="h1">
     <div class="wrap bento">
       <div class="tile t-violet h-main c-7 r-3" data-r>
+        <video class="h-video" id="hVideo" autoplay muted loop playsinline preload="metadata" poster="img/hero-poster.webp" aria-hidden="true" tabindex="-1"><source src="img/hero.mp4" type="video/mp4"></video>
+        <div class="h-shade" aria-hidden="true"></div>
+        <button class="h-vbtn" id="hVbtn" data-noi18n type="button" aria-label="Остановить видео на фоне" aria-pressed="false"><svg viewBox="0 0 14 14" aria-hidden="true" id="hVico"><rect x="3" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="8" y="2" width="3" height="10" rx="1" fill="currentColor"/></svg></button>
         <div>
           <span class="eyebrow">AI-сооснователь</span>
           <h1 id="h1">Запусти <em>свой</em> стартап без команды</h1>
@@ -675,6 +685,16 @@ const applyI18n=(root=document.body)=>{
       if(e.dataset[key]===undefined){const v=e.getAttribute(a);if(!/[А-Яа-яЁё]/.test(v))continue;e.dataset[key]=v}
       e.setAttribute(a,t(e.dataset[key]))}})};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let syncVideo=()=>{};
+/* видео на фоне первого экрана: пауза вне экрана, при «уменьшении движения» и по кнопке */
+{const v=document.getElementById('hVideo'),b=document.getElementById('hVbtn'),ico=document.getElementById('hVico');
+  if(v&&b){let user=RM,vis=true;
+    const PAUSE='<rect x="3" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="8" y="2" width="3" height="10" rx="1" fill="currentColor"/>',PLAY='<path d="M4 2.5v9l7.5-4.5z" fill="currentColor"/>';
+    const sync=()=>{if(user||!vis)v.pause();else v.play().catch(()=>{});ico.innerHTML=user?PLAY:PAUSE;b.setAttribute('aria-pressed',String(user));b.setAttribute('aria-label',LANG==='en'?(user?'Play background video':'Pause background video'):(user?'Включить видео на фоне':'Остановить видео на фоне'))};syncVideo=sync;
+    if(RM)v.removeAttribute('autoplay');
+    b.addEventListener('click',()=>{user=!user;sync()});
+    if('IntersectionObserver'in window)new IntersectionObserver(([e])=>{vis=e.isIntersecting;sync()}).observe(v);
+    sync()}}
 $('yr').textContent=new Date().getFullYear();
 let goAsk=()=>{};
 
@@ -866,6 +886,7 @@ const setLang=l=>{LANG=l;store.set('cl-lang',l);document.documentElement.lang=l;
   renderSteps();renderStage();renderCats();renderCards();buildSL();calc();renderPreview();renderPresets();showQ();
   if(!busy)renderLog();setStatus(stOn,stKey);warn(warnKey);setBusy(busy);
   document.querySelectorAll('[data-rub]').forEach(e=>e.textContent=rub(+e.dataset.rub));
+  syncVideo();
   applyI18n();
   menuBtn.setAttribute('aria-label',t(nav.classList.contains('open')?'Закрыть меню':'Открыть меню'))};
 $('lang').addEventListener('click',()=>setLang(LANG==='en'?'ru':'en'));
