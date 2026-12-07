@@ -184,7 +184,10 @@ section{padding:104px 0 0}
 .sort select{background:var(--l1);border:1px solid var(--line2);border-radius:10px;height:40px;padding:0 12px;color:var(--text);font-size:14px}
 .ideas{grid-auto-flow:dense}
 .idea{display:flex;flex-direction:column;padding:0}
-.idea .art{height:116px;flex:none}
+.idea .art{height:150px;flex:none;position:relative;overflow:hidden;background:var(--l2,#15131d)}
+.idea .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.idea .art::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(11,10,16,.4));pointer-events:none}
+.idea:hover .art img{transform:scale(1.07)}
 .idea .body{display:flex;flex-direction:column;gap:10px;padding:20px 22px 22px;flex:1}
 .idea .meta-top{font-size:13px;color:var(--dim)}
 .idea h3{font-size:21px;line-height:1.12}
@@ -731,13 +734,7 @@ const IDEAS=[
 ['Мониторинг AI-агентов','SaaS','Логи, стоимость и ошибки агентов в продакшене.',600000,30000,'Подписка'],
 ['Поддержка для SaaS на AI','B2B','Первая линия поддержки с передачей сложного людям.',120000,50000,'Абонемент']
 ].map(([n,c,d,b,chk,m],i)=>({i,n,c,d,b,chk,m}));
-const PAL=[['#3a2bff','#ff5b2e','#f1efe8'],['#ff5b2e','#0b0a10','#f1efe8'],['#221e2d','#8476ff','#ff5b2e'],['#f1efe8','#3a2bff','#ff5b2e']];
-const art=x=>{const [a,b,c]=PAL[x.i%4],k=x.i*37%100,t=x.i%4;let g='';
-  if(t===0)g=`<circle cx="${70+k*1.6}" cy="${20+k%40}" r="${54+k%26}" fill="${b}"/><circle cx="${250-k/2}" cy="88" r="22" fill="${c}"/>`;
-  else if(t===1)g=[0,1,2,3,4,5,6].map(j=>`<rect x="${j*48-20+k%20}" y="-60" width="22" height="260" fill="${j%2?c:b}" opacity="${j%2?.9:.55}" transform="rotate(28 150 60)"/>`).join('');
-  else if(t===2){for(let r=0;r<5;r++)for(let q=0;q<12;q++)g+=`<circle cx="${12+q*26}" cy="${12+r*24}" r="${(q+r+k)%5===0?7:3}" fill="${(q+r+k)%5===0?c:b}"/>`}
-  else g=[0,1,2,3].map(j=>`<circle cx="${40+k%60}" cy="120" r="${40+j*30}" fill="none" stroke="${j%2?c:b}" stroke-width="14"/>`).join('');
-  return `<div class="art" style="background:${a}"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true">${g}</svg></div>`};
+const art=x=>`<div class="art"><img src="img/idea-${String(x.i).padStart(2,'0')}.webp" alt="" width="800" height="450" loading="lazy" decoding="async"></div>`;
 const cats=['Все',...new Set(IDEAS.map(x=>x.c))];let cat='Все',sortBy='def',showAll=false;const FIRST=9;
 const renderCats=()=>{$('cats').innerHTML=cats.map(c=>`<button class="chip" type="button" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(t(c))}</button>`).join('')};renderCats();
 const renderCards=()=>{let list=IDEAS.filter(x=>cat==='Все'||x.c===cat);
