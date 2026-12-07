@@ -24,7 +24,7 @@
 /* primitives */
 --ink:#0b0a10;--ink2:#15131d;--ul:#3a2bff;--ul-deep:#1c1580;--co:#ff5b2e;--co-soft:#ff8a5c;--lilac:#8f7bff;--milk:#f1efe8;--txt:#f4f2ff;--mute:#a39fbb;--line:rgba(244,242,255,.12);
 /* semantic */
---bg:var(--ink);--surface:var(--ink2);--surface-inverse:var(--milk);--brand:var(--ul);--accent:var(--co);--text:var(--txt);--text-muted:var(--mute);--text-inverse:var(--ink);--border:var(--line);
+--bg:var(--ink);--surface:rgba(21,19,29,.74);--surface-inverse:var(--milk);--brand:var(--ul);--accent:var(--co);--text:var(--txt);--text-muted:var(--mute);--text-inverse:var(--ink);--border:var(--line);
 /* spacing 4px grid */
 --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-7:32px;--sp-8:40px;--sp-9:48px;--sp-10:64px;
 /* radius */
@@ -38,7 +38,8 @@
 html{scroll-behavior:auto;overflow-x:clip;scroll-padding-top:70px}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 var(--font-text);overflow-x:clip;-webkit-font-smoothing:antialiased}
+html{background:var(--bg)}
+body{margin:0;background:transparent;color:var(--text);font:17px/1.55 var(--font-text);overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:var(--font-display);margin:0;letter-spacing:-.04em;line-height:.92;font-weight:900}
 p{margin:0}
 a{color:inherit;text-decoration:none}
@@ -403,9 +404,20 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .hv-btn:hover{background:rgba(11,10,16,.7);border-color:var(--milk)}
 .hv-btn:focus-visible{outline:2px solid var(--milk);outline-offset:3px}
 .hv-btn svg{width:14px;height:14px}
+
+/* ===== живой фон: у каждого раздела свой цвет, свет следует за мышкой и карточкой ===== */
+#bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bgb,#0b0a10)}
+#bgfx i{position:absolute;width:75vmax;height:75vmax;border-radius:50%;opacity:.34;will-change:transform}
+#bgfx .a1{left:-22vmax;top:-28vmax;background:radial-gradient(closest-side,var(--bga1,#3a2bff),transparent);animation:bgD1 26s ease-in-out infinite alternate}
+#bgfx .a2{right:-26vmax;bottom:-32vmax;background:radial-gradient(closest-side,var(--bga2,#ff5b2e),transparent);animation:bgD2 32s ease-in-out infinite alternate}
+#bgfx .sp{position:absolute;inset:0;background:radial-gradient(circle var(--sr,380px) at var(--sx,50%) var(--sy,40%),var(--sc,rgba(143,123,255,.16)),transparent 72%)}
+@keyframes bgD1{to{transform:translate(18vmax,14vmax) scale(1.12)}}
+@keyframes bgD2{to{transform:translate(-16vmax,-12vmax) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){#bgfx i{animation:none}}
 </style>
 </head>
 <body>
+<div id="bgfx" aria-hidden="true"><i class="a1"></i><i class="a2"></i><div class="sp"></div></div>
 <!-- ===== ИНТРО ===== -->
 <div id="intro" role="dialog" aria-modal="true" aria-label="Вступление" data-step="0">
   <canvas id="inGl" aria-hidden="true"></canvas>
@@ -907,6 +919,62 @@ if(LANG==='en'){setLang('en',true)}else{applyI18n()}
 
 if(document.readyState==='complete')intro();else addEventListener('load',intro);
 }
+</script>
+<script>
+/* ===== живой фон ===== */
+(()=>{
+const fx=document.getElementById('bgfx');if(!fx)return;
+const RMf=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// цвета разделов: [фон, свечение 1, свечение 2, свет за карточкой]
+const PAL={
+  '#top':   ['#0b0a10','#3a2bff','#ff5b2e','#8f7bff'],
+  '.man':   ['#0e0b20','#5b45ff','#8f7bff','#a493ff'],
+  '#bento': ['#120c1c','#ff5b2e','#3a2bff','#ff8a5c'],
+  '#route': ['#14101a','#ff8a5c','#8f7bff','#ff8a5c'],
+  '#ideas': ['#081519','#14b892','#3a2bff','#3fe0b5'],
+  '#calc':  ['#17100b','#ff8a3d','#ffc04d','#ffb36b'],
+  '#ai':    ['#0c0b1f','#8f7bff','#1fb6ff','#8fd0ff'],
+  '#price': ['#170a14','#ff4f8b','#8f7bff','#ff7aa8'],
+  '#faq':   ['#0a0f1c','#3a6bff','#14b892','#6f9bff'],
+  '.fin':   ['#140b0a','#ff5b2e','#ff8a5c','#ff8a5c']};
+const secs=Object.keys(PAL).map(k=>[document.querySelector(k),PAL[k].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)))]).filter(x=>x[0]);
+const mix=(a,b,w)=>a.map((v,i)=>Math.round(v+(b[i]-v)*w));
+const css=(c,a)=>a==null?`rgb(${c})`:`rgba(${c},${a})`;
+const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+// свет: за мышкой, а на карточке — к её центру
+const SEL='.card,.tile,.plan,.preset,.qi,.win,.calc,.stat,.st';
+const hoverable=matchMedia('(hover:hover) and (pointer:fine)').matches;
+let mx=innerWidth/2,my=innerHeight*.4,hot=null,moved=false;
+const cur={x:mx,y:my,r:380,a:.14},tgt={...cur};let spot=[143,123,255];
+if(hoverable){
+  addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;moved=true;hot=e.target.closest?.(SEL)||null},{passive:true});
+  document.addEventListener('pointerleave',()=>{hot=null});
+}
+// на телефоне свет держится на карточке в центре экрана
+const centerCard=()=>{let best=null,bd=1e9;const cy=innerHeight/2;
+  document.querySelectorAll(SEL).forEach(el=>{const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+    const d=Math.abs(r.top+r.height/2-cy);if(d<bd){bd=d;best=el}});return best};
+let last='';
+const frame=()=>{
+  // цвет раздела под серединой экрана; ближе к границе плавно перетекает в следующий
+  const probe=innerHeight*.5;let c=secs[0][1];
+  for(let i=0;i<secs.length;i++){const r=secs[i][0].getBoundingClientRect();
+    if(r.top<=probe&&r.bottom>probe||i===secs.length-1&&r.top<=probe){const f=(probe-r.top)/Math.max(r.height,1),nx=secs[i+1];
+      const w=nx?sm((f-.6)/.4):0;c=secs[i][1].map((col,k)=>mix(col,nx?nx[1][k]:col,w));break}
+    if(i===0&&r.top>probe){c=secs[0][1];break}}
+  const el=hoverable?hot:centerCard();
+  if(el&&document.contains(el)){const r=el.getBoundingClientRect();tgt.x=r.left+r.width/2;tgt.y=r.top+r.height/2;tgt.r=Math.min(Math.max(Math.max(r.width,r.height)*.95,340),820);tgt.a=.52}
+  else{tgt.x=hoverable&&moved?mx:innerWidth*.5;tgt.y=hoverable&&moved?my:innerHeight*.42;tgt.r=420;tgt.a=hoverable&&moved?.2:.12}
+  const k=RMf?1:.085;for(const p of ['x','y','r','a'])cur[p]+=(tgt[p]-cur[p])*k;
+  spot=c[3];
+  const v=`${c[0]}|${c[1]}|${c[2]}|${Math.round(cur.x)}|${Math.round(cur.y)}|${Math.round(cur.r)}|${cur.a.toFixed(3)}`;
+  if(v!==last){last=v;const st=fx.style;
+    st.setProperty('--bgb',css(c[0]));st.setProperty('--bga1',css(c[1]));st.setProperty('--bga2',css(c[2]));
+    st.setProperty('--sx',cur.x.toFixed(1)+'px');st.setProperty('--sy',cur.y.toFixed(1)+'px');st.setProperty('--sr',cur.r.toFixed(0)+'px');
+    st.setProperty('--sc',css(spot,cur.a.toFixed(3)))}
+  requestAnimationFrame(frame)};
+requestAnimationFrame(frame);
+})();
 </script>
 <script>
 /* ===== интро: 3D-деньги (Three.js из vendor/) → зачем сайт → чем поможет ===== */
