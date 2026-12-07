@@ -227,7 +227,94 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 #menu.on{clip-path:circle(150% at 100% 0%)}
 #menu a{font:900 clamp(37.4px,10.2vw,68px)/1.05 "Inter Tight",sans-serif;letter-spacing:-.05em;transform:translateY(40px);opacity:0;transition:transform .7s var(--ease),opacity .7s}
 #menu.on a{transform:none;opacity:1}
-#menu.on a:nth-child(2){transition-delay:.05s}#menu.on a:nth-child(3){transition-delay:.1s}#menu.on a:nth-child(4){transition-delay:.15s}#menu.on a:nth-child(5){transition-delay:.2s}
+#menu.on a:nth-child(2){transition-delay:.05s}#menu.on a:nth-child(3){transition-delay:.1s}#menu.on a:nth-child(4){transition-delay:.15s}#menu.on a:nth-child(5){transition-delay:.2s}#menu.on a:nth-child(6){transition-delay:.25s}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(210px,auto);gap:14px;grid-template-areas:"a a b c" "a a f e" "d d g e" "h h h h"}
+.tile{position:relative;border-radius:26px;background:var(--ink2);border:1px solid var(--line);padding:24px;overflow:hidden;display:flex;flex-direction:column;isolation:isolate;transition:transform .6s var(--ease),border-color .4s}
+.tile::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.09),transparent 45%);opacity:0;transition:opacity .4s}
+.tile::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),rgba(255,91,46,.9),transparent 60%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .4s;pointer-events:none}
+.bento:hover .tile::before,.bento:hover .tile::after{opacity:1}
+.tile:hover{transform:translateY(-4px)}
+.tile h3{font-size:clamp(20px,1.7vw,25px);line-height:1.05;letter-spacing:-.03em;font-weight:800}
+.tile .sub{color:var(--mute);font-size:15px;margin-top:6px;max-width:30em}
+.tile .lbl{font-size:13px;font-weight:600;color:var(--co);margin-bottom:10px}
+.tile .tiny{font-size:13px;color:var(--mute);margin-top:auto;padding-top:12px}
+.t-a{grid-area:a;background:linear-gradient(150deg,#3a2bff 0%,#2a1fc0 55%,#1c1580 100%);border-color:transparent}
+.t-a .sub,.t-a .tiny{color:rgba(244,242,255,.78)}
+.t-a .lbl{color:#ffd3c6}
+.t-b{grid-area:b;background:var(--milk);color:var(--ink);border-color:transparent}
+.t-b .sub{color:#55516a}.t-b .lbl{color:var(--ul)}
+.t-c{grid-area:c}.t-d{grid-area:d}.t-e{grid-area:e}.t-f{grid-area:f}
+.t-g{grid-area:g;background:var(--co);color:var(--ink);border-color:transparent}
+.t-g .sub{color:rgba(11,10,16,.75)}
+.t-h{grid-area:h;padding:24px 0}
+.t-h .hd{padding:0 24px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end}
+.bchat{display:flex;flex-direction:column;gap:10px;margin-top:18px;flex:1 0 auto;justify-content:flex-end;height:290px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}
+.bm{max-width:86%;padding:11px 15px;border-radius:18px;font-size:15px;line-height:1.45;opacity:0;transform:translateY(12px) scale(.97);transition:opacity .5s var(--ease),transform .6s var(--ease)}
+.bm.in{opacity:1;transform:none}
+.bm.u{align-self:flex-end;background:var(--co);color:var(--ink);border-bottom-right-radius:5px;font-weight:500}
+.bm.b{align-self:flex-start;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-bottom-left-radius:5px}
+.bm .typing i{background:#fff}
+.bring{display:flex;align-items:center;gap:16px;margin-top:auto;padding-top:14px}
+.bring svg{width:92px;height:92px;flex:none;transform:rotate(-90deg)}
+.bring svg .arc{stroke-dasharray:264;stroke-dashoffset:264;transition:stroke-dashoffset 1.8s var(--ease)}
+.play .bring svg .arc{stroke-dashoffset:53}
+.bring b{font:900 44px/1 "Inter Tight",sans-serif;letter-spacing:-.05em}
+.fan{position:relative;height:130px;margin-top:auto}
+.fan i{position:absolute;left:50%;bottom:0;width:96px;height:120px;margin-left:-48px;border-radius:14px;transform-origin:50% 120%;transition:transform .7s var(--ease);box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+.fan i:nth-child(1){background:var(--ul);transform:rotate(-12deg) translateX(-18px)}
+.fan i:nth-child(2){background:var(--milk);transform:rotate(0)}
+.fan i:nth-child(3){background:var(--co);transform:rotate(12deg) translateX(18px)}
+.fan i::after{content:"";position:absolute;left:12px;right:12px;top:14px;height:40px;border-radius:8px;background:rgba(0,0,0,.18)}
+.t-c:hover .fan i:nth-child(1){transform:rotate(-26deg) translateX(-46px)}
+.t-c:hover .fan i:nth-child(3){transform:rotate(26deg) translateX(46px)}
+.t-c:hover .fan i:nth-child(2){transform:translateY(-10px)}
+.days{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;margin-top:auto;padding-top:18px}
+.days i{aspect-ratio:1;border-radius:6px;background:rgba(255,255,255,.07);transition:background .3s,transform .4s var(--ease)}
+.days i.on{background:var(--co);transform:scale(1.06)}
+.days i.on.w2{background:#ff8a5c}.days i.on.w3{background:#8f7bff}.days i.on.w4{background:var(--ul)}
+.weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;font-size:13px;color:var(--mute)}
+.weeks span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:var(--c)}
+.bars{display:flex;align-items:flex-end;gap:8px;flex:1;min-height:200px;margin-top:18px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.bars i{width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(var(--co),#ff8a5c);height:0;transition:height 1.2s var(--ease)}
+.bars b{font-size:13px;font-weight:600;opacity:0;transition:opacity .4s .8s}
+.play .bars b{opacity:1}
+.bars small{font-size:12px;color:var(--mute)}
+.bars div:last-child i{background:linear-gradient(var(--milk),#cfcbe0)}
+.tw{font:800 clamp(19px,1.6vw,23px)/1.15 "Inter Tight",sans-serif;letter-spacing:-.02em;margin-top:auto;padding-top:14px;min-height:3.6em}
+.tw::after{content:"";display:inline-block;width:2px;height:1em;background:var(--co);margin-left:3px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.zero{font:900 clamp(68px,7.5vw,110px)/.85 "Inter Tight",sans-serif;letter-spacing:-.07em;margin-top:auto}
+.pm{overflow:hidden;white-space:nowrap;margin-top:20px;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.pm+.pm{margin-top:10px}
+.pm .row{display:inline-flex;gap:10px;animation:pmv 38s linear infinite}
+.pm.rev .row{animation-direction:reverse;animation-duration:44s}
+.pm span{padding:12px 20px;border-radius:999px;border:1px solid var(--line);font-weight:500;font-size:16px;transition:background .3s,color .3s}
+.pm span:hover{background:var(--txt);color:var(--ink)}
+.t-h:hover .pm .row{animation-play-state:paused}
+@keyframes pmv{to{transform:translateX(-50%)}}
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,80px);align-items:start}
+.qa{border-top:1px solid var(--line)}
+.qi{border-bottom:1px solid var(--line)}
+.qi button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;text-align:left;background:none;border:0;color:var(--txt);font:700 clamp(18px,1.6vw,22px) "Inter Tight",sans-serif;letter-spacing:-.02em;padding:22px 0;cursor:pointer;min-height:44px}
+.qi button i{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);position:relative;transition:background .4s,border-color .4s,transform .5s var(--ease)}
+.qi button i::before,.qi button i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;background:currentColor;transition:transform .5s var(--ease)}
+.qi button i::after{transform:rotate(90deg)}
+.qi.open button i{background:var(--co);border-color:var(--co);color:var(--ink);transform:rotate(180deg)}
+.qi.open button i::after{transform:rotate(0)}
+.qi button:hover{color:var(--co)}
+.qb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}
+.qi.open .qb{grid-template-rows:1fr}
+.qb>div{overflow:hidden}
+.qb p{color:var(--mute);padding:0 50px 24px 0;max-width:46em}
+.logo svg{width:26px;height:26px;flex:none}
+@media(max-width:1100px){.bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"a a" "a a" "b c" "f e" "g e" "d d" "h h"}}
+@media(max-width:600px){.bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b" "c" "f" "e" "d" "g" "h"}.bchat{height:330px}.days{grid-template-columns:repeat(10,minmax(0,1fr))}.weeks{grid-template-columns:1fr 1fr}.faq{grid-template-columns:minmax(0,1fr)}.qb p{padding-right:0}}
+@media(prefers-reduced-motion:reduce){.pm .row{animation:none}.tw::after{animation:none}}
+
 @media(max-width:900px){.nl{display:none}.mb{display:block}.ai,.calc{grid-template-columns:minmax(0,1fr)}.plans{grid-template-columns:minmax(0,1fr)}.plan{min-height:0}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.foot{grid-template-columns:1fr 1fr}
   .track{width:auto;flex-direction:column;gap:16px}.stage{width:100%;height:auto;min-height:380px}}
 @media(max-width:520px){.foot{grid-template-columns:minmax(0,1fr)}.ht h1 .ln:nth-child(2){padding-left:0}.btn{min-height:52px;padding:0 24px}.card .meta{gap:16px}}
@@ -241,8 +328,9 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <div class="cur" id="cur"></div><div class="cur-dot" id="curd"></div>
 
 <nav>
-  <a class="logo" href="#top" data-go><i></i>CashLab</a>
+  <a class="logo" href="#top" data-go><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M9 2h8M10.5 2v7L4 21a2.4 2.4 0 0 0 2.1 3.5h13.8A2.4 2.4 0 0 0 22 21L15.5 9V2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="18.5" r="4" fill="#ff5b2e"/><path d="M13 16.4v4.2M11.6 17.6h2.2" stroke="#0b0a10" stroke-width="1.4" stroke-linecap="round"/></svg>CashLab</a>
   <div class="nl">
+    <a href="#bento" data-go><span data-t="Возможности">Возможности</span></a>
     <a href="#route" data-go><span data-t="Маршрут">Маршрут</span></a>
     <a href="#ideas" data-go><span data-t="Идеи">Идеи</span></a>
     <a href="#calc" data-go><span data-t="Расчёт">Расчёт</span></a>
@@ -251,7 +339,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   </div>
   <button class="mb" id="mb" type="button" aria-expanded="false" aria-controls="menu">Меню</button>
 </nav>
-<div id="menu" aria-hidden="true"><a href="#route" data-go>Маршрут</a><a href="#ideas" data-go>Идеи</a><a href="#calc" data-go>Расчёт</a><a href="#ai" data-go>AI-помощник</a><a href="#price" data-go>Тарифы</a></div>
+<div id="menu" aria-hidden="true"><a href="#bento" data-go>Возможности</a><a href="#route" data-go>Маршрут</a><a href="#ideas" data-go>Идеи</a><a href="#calc" data-go>Расчёт</a><a href="#ai" data-go>AI-помощник</a><a href="#price" data-go>Тарифы</a></div>
 
 <header class="hero wrap" id="top">
   <canvas id="gl" aria-hidden="true"></canvas>
@@ -278,6 +366,26 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
     <div><b data-n="5">5</b><span>стадий маршрута</span></div>
     <div><b data-n="30">30</b><span>дней в плане запуска</span></div>
     <div><b data-n="0" data-s=" ₽">0 ₽</b><span>чтобы начать</span></div>
+  </div>
+</div></section>
+
+<section class="sec wrap" id="bento" style="padding-top:0"><div class="mx">
+  <div class="top"><div><div class="kicker">Возможности</div><h2 class="h2">Всё для запуска<br>в одном месте</h2></div><p class="lead" style="max-width:24em">Восемь инструментов, которые обычно стоят денег, времени или доли в компании.</p></div>
+  <div class="bento" id="bentoGrid">
+    <article class="tile t-a"><div class="lbl">AI-сооснователь</div><h3>Отвечает за минуту. Думает как партнёр.</h3><p class="sub">Подбирает идеи под ваши навыки, считает деньги и пишет план. Днём и ночью.</p>
+      <div class="bchat" id="bchat" aria-hidden="true"></div><div class="tiny">Пример диалога</div></article>
+    <article class="tile t-b"><div class="lbl">Юнит-экономика</div><h3>Окупится ли клиент</h3>
+      <div class="bring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(11,10,16,.12)" stroke-width="10"/><circle class="arc" cx="50" cy="50" r="42" fill="none" stroke="#3a2bff" stroke-width="10" stroke-linecap="round"/></svg><div><b id="bRing">0,0×</b><div class="sub" style="margin:0">LTV / CAC</div></div></div></article>
+    <article class="tile t-c"><div class="lbl">Каталог</div><h3>16 разобранных идей</h3><p class="sub">С бюджетом, чеком и моделью дохода.</p><div class="fan" aria-hidden="true"><i></i><i></i><i></i></div></article>
+    <article class="tile t-f"><div class="lbl">Тексты</div><h3>Лендинг и письма</h3><div class="tw" id="tw" aria-live="off"></div></article>
+    <article class="tile t-e"><div class="lbl">Проверка спроса</div><h3>Деньги до кода</h3><p class="sub">Лендинг, 20 сообщений, 3 предоплаты. Неделя, чтобы понять, стоит ли идти дальше.</p>
+      <div class="bars" id="bars"></div><div class="tiny">Пример: заявки с лендинга по дням</div></article>
+    <article class="tile t-d"><div class="lbl">План на 30 дней</div><h3>Каждый день понятно, что делать</h3>
+      <div class="days" id="days" aria-hidden="true"></div>
+      <div class="weeks"><span style="--c:#ff5b2e">Проверка</span><span style="--c:#ff8a5c">MVP</span><span style="--c:#8f7bff">Клиенты</span><span style="--c:#3a2bff">Деньги</span></div></article>
+    <article class="tile t-g"><div class="lbl" style="color:var(--ink)">Старт</div><div class="zero">0 ₽</div><p class="sub">чтобы начать. Платный тариф, когда уже работает.</p></article>
+    <article class="tile t-h"><div class="hd"><div><div class="lbl">Для кого</div><h3>Для всех, кто хочет своё дело, а не ещё одну работу</h3></div></div>
+      <div class="pm"><div class="row" id="pm1"></div></div><div class="pm rev"><div class="row" id="pm2"></div></div></article>
   </div>
 </div></section>
 
@@ -338,6 +446,11 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
     <div class="plan hot tilt"><h3>Основатель</h3><div class="p">990 ₽<small> / мес</small></div><ul><li>Безлимитный AI-помощник</li><li>Бизнес-план и питч-дек</li><li>Тексты лендинга и холодных писем</li><li>План запуска на 30 дней с трекингом</li></ul><button class="btn buy" type="button" data-plan="Основатель">Оформить</button></div>
     <div class="plan tilt"><h3>Акселератор</h3><div class="p">14 900 ₽<small> / мес</small></div><ul><li>Всё из «Основателя»</li><li>2 созвона в месяц с наставником</li><li>Разбор питча перед инвестором</li><li>Закрытый чат основателей</li></ul><button class="btn ghost buy" type="button" data-plan="Акселератор">Подать заявку</button></div>
   </div>
+</div></section>
+
+<section class="sec wrap" id="faq" style="padding-top:0"><div class="mx faq">
+  <div><div class="kicker">Вопросы</div><h2 class="h2" style="font-size:clamp(40px,5.2vw,82px)">Частые<br>вопросы</h2><p class="lead" style="margin-top:18px">Не нашли ответ? Спросите AI-помощника, он ответит за минуту.</p></div>
+  <div class="qa" id="qa"></div>
 </div></section>
 
 <footer class="fin wrap"><div class="mx">
@@ -484,7 +597,7 @@ $('clr').onclick=()=>{ctrl?.abort();hist=[];store.set('cof-chat',hist);renderLog
 /* ===== плавный скролл и шторка ===== */
 if(ANIM&&window.Lenis){lenis=new Lenis({duration:1.15,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t)),smoothWheel:true});lenis.on('scroll',ST.update);G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0)}
 const jump=id=>{const el=document.querySelector(id);if(!el)return;if(lenis)lenis.scrollTo(el,{immediate:true,force:true,offset:id==="#top"?0:-70});else el.scrollIntoView()};
-const NAMES={'#top':'Старт','#route':'Маршрут','#ideas':'Идеи','#calc':'Расчёт','#ai':'AI-помощник','#price':'Тарифы'};
+const NAMES={'#top':'Старт','#bento':'Возможности','#faq':'Вопросы','#route':'Маршрут','#ideas':'Идеи','#calc':'Расчёт','#ai':'AI-помощник','#price':'Тарифы'};
 const go=id=>{if(!ANIM){jump(id);return}$('ctext').textContent=NAMES[id]||'';
   G.timeline().set('#curtain',{yPercent:100}).to('#curtain',{yPercent:0,duration:.6,ease:'expo.inOut'}).fromTo('#ctext',{yPercent:100,opacity:0},{yPercent:0,opacity:1,duration:.4,ease:'expo.out'},'-=.2').add(()=>{jump(id);ST.update()}).to('#curtain',{yPercent:-100,duration:.7,ease:'expo.inOut',delay:.15})};
 const menu=on=>{$('menu').classList.toggle('on',on);$('menu').setAttribute('aria-hidden',!on);$('mb').setAttribute('aria-expanded',on);$('mb').textContent=on?'Закрыть':'Меню';if(lenis)on?lenis.stop():lenis.start()};
@@ -529,7 +642,7 @@ const scrollFX=()=>{if(!ANIM)return;
   G.fromTo('#man .w',{opacity:.14},{opacity:1,stagger:.1,ease:'none',scrollTrigger:{trigger:'#man',start:'top 80%',end:'bottom 45%',scrub:true}});
   document.querySelectorAll('.stats b').forEach(b=>{const n=+b.dataset.n,s=b.dataset.s||'',o={v:0};ST.create({trigger:b,start:'top 92%',once:true,onEnter:()=>G.to(o,{v:n,duration:1.8,ease:'expo.out',onUpdate:()=>{b.textContent=Math.round(o.v)+s}})})});
   document.querySelectorAll('.h2').forEach(h=>G.from(h,{yPercent:40,opacity:0,rotate:2,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:h,start:'top 90%'}}));
-  document.querySelectorAll('.kicker,.lead,.plan,.preset,.win,.foot>div,.chip').forEach(el=>G.from(el,{y:50,opacity:0,duration:1,ease:'expo.out',scrollTrigger:{trigger:el,start:'top 94%'}}));
+  document.querySelectorAll('.kicker,.lead,.plan,.preset,.win,.foot>div,.chip,.qi').forEach(el=>G.from(el,{y:50,opacity:0,duration:1,ease:'expo.out',scrollTrigger:{trigger:el,start:'top 94%'}}));
   ST.batch('#cards .card',{start:'top 92%',onEnter:b=>G.fromTo(b,{y:70,opacity:0,rotateX:-14},{y:0,opacity:1,rotateX:0,duration:1,stagger:.08,ease:'expo.out',clearProps:'transform'})});
   G.set('#cards .card',{opacity:0});
   G.fromTo('.calc',{clipPath:'inset(10% 6% 10% 6% round 36px)'},{clipPath:'inset(0% 0% 0% 0% round 36px)',ease:'none',scrollTrigger:{trigger:'.calc',start:'top 95%',end:'top 35%',scrub:true}});
@@ -558,6 +671,48 @@ const intro=()=>{
    .add(()=>{$('pp').remove();ST.refresh()});
 };
 if(ANIM){G.set(['#pp','#curtain'],{y:0,yPercent:100});split($('h1'));G.set('.ht .ch',{yPercent:110});G.set(['#hp','.hb .btn','.scr'],{y:30,opacity:0})}
+
+/* ===== bento ===== */
+{
+const bg=$('bentoGrid');
+if(FINE)bg.addEventListener('pointermove',e=>{for(const t of bg.children){const r=t.getBoundingClientRect();t.style.setProperty('--mx',(e.clientX-r.left)+'px');t.style.setProperty('--my',(e.clientY-r.top)+'px')}},{passive:true});
+const CH=[['u','Я дизайнер, есть 100 тысяч и 10 часов в неделю'],['b','Под ваши навыки подходят 3 идеи. Самая быстрая: карточки для маркетплейсов. Старт примерно 30 000 ₽, чек 3 500 ₽.'],['u','Как проверить спрос?'],['b','За 7 дней: лендинг, 20 сообщений селлерам и 3 предоплаты. Будут предоплаты, значит идём дальше.']];
+const bc=$('bchat');let ct=[];
+const chatRun=()=>{ct.forEach(clearTimeout);ct=[];bc.innerHTML='';let t=300;
+  CH.forEach(([w,txt])=>{const d=document.createElement('div');d.className='bm '+w;
+    if(w==='b'){ct.push(setTimeout(()=>{d.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';bc.append(d);requestAnimationFrame(()=>d.classList.add('in'))},t));t+=1100;ct.push(setTimeout(()=>{d.textContent=txt},t))}
+    else{ct.push(setTimeout(()=>{d.textContent=txt;bc.append(d);requestAnimationFrame(()=>d.classList.add('in'))},t))}
+    t+=1500});
+  ct.push(setTimeout(chatRun,t+3500))};
+const days=$('days');days.innerHTML=Array.from({length:30},(_,i)=>`<i class="w${Math.min(4,Math.floor(i/7.5)+1)}"></i>`).join('');
+let dt=null;const daysRun=()=>{const c=[...days.children];c.forEach(x=>x.classList.remove('on'));let i=0;clearInterval(dt);dt=setInterval(()=>{if(i<c.length)c[i++].classList.add('on');else{clearInterval(dt);setTimeout(daysRun,2600)}},90)};
+const BV=[2,4,3,7,9,12,15];
+$('bars').innerHTML=BV.map((v,i)=>`<div><b>${v}</b><i data-h="${(v/15*100).toFixed(0)}"></i><small>д${i+1}</small></div>`).join('');
+const TW=['Перестаньте терять заявки ночью','Карточки, которые продают с первого дня','Запишем клиента, пока вы спите','Ваш первый клиент через 14 дней'];
+let twi=0,twc=0,twd=false,tt=null;const twRun=()=>{const w=TW[twi];twc+=twd?-1:1;$('tw').textContent=w.slice(0,twc);
+  let d=twd?28:55;if(!twd&&twc===w.length){twd=true;d=1700}else if(twd&&twc===0){twd=false;twi=(twi+1)%TW.length;d=350}tt=setTimeout(twRun,d)};
+const P=['Дизайнеры','Разработчики','Маркетологи','Студенты','Фрилансеры','Продавцы на маркетплейсах','Мастера и эксперты','Наёмные сотрудники','Предприниматели офлайн','Родители в декрете','Преподаватели','Фотографы'];
+const pill=a=>{const h=a.map(x=>`<span>${esc(x)}</span>`).join('');return h+h};
+$('pm1').innerHTML=pill(P.slice(0,6).concat(P.slice(0,6)));$('pm2').innerHTML=pill(P.slice(6).concat(P.slice(6)));
+const play=()=>{bg.classList.add('play');
+  bg.querySelectorAll('.bars i').forEach((b,i)=>setTimeout(()=>{b.style.height=b.dataset.h+'%'},i*90));
+  const o={v:0},tgt=4;const step=ts=>{o.s=o.s||ts;const p=Math.min((ts-o.s)/1800,1),e=1-Math.pow(1-p,4);$('bRing').textContent=(tgt*e).toFixed(1).replace('.',',')+'×';if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+  if(RM){CH.forEach(([w,t])=>{const d=document.createElement('div');d.className='bm in '+w;d.textContent=t;bc.append(d)});[...days.children].forEach(x=>x.classList.add('on'));$('tw').textContent=TW[0];return}
+  chatRun();daysRun();twRun()};
+const ioB=new IntersectionObserver(es=>{if(es[0].isIntersecting){play();ioB.disconnect()}},{threshold:.15});ioB.observe(bg);
+if(ANIM)ST.batch('#bentoGrid .tile',{start:'top 92%',onEnter:b=>G.fromTo(b,{y:60,opacity:0,scale:.96},{y:0,opacity:1,scale:1,duration:1,stagger:.07,ease:'expo.out',clearProps:'transform'})});
+}
+/* ===== FAQ ===== */
+{
+const QA=[['Это заменит настоящего сооснователя?','Нет, но закроет большую часть рутины: исследование, расчёты, тексты, план. Решения и ответственность остаются за вами, а AI помогает принимать их быстрее и на цифрах.'],
+['Нужно ли уметь программировать?','Нет. Большинство идей в каталоге запускаются без кода: на конструкторах сайтов, в мессенджерах и таблицах. Если код понадобится, AI подскажет, какой минимум сделать и где найти исполнителя.'],
+['Сколько денег нужно на старт?','Начать можно с 0 ₽: проверка спроса стоит только времени. В каталоге есть идеи со стартом от 30 000 ₽. AI поможет подобрать вариант под ваш бюджет.'],
+['Откуда берутся цифры?','Бюджеты и чеки в каталоге ориентировочные, для рынка России и СНГ. AI-помощник уточнит их под ваш город и нишу, но перед вложением денег проверяйте цены у поставщиков.'],
+['Мои идеи кто-то увидит?','Диалоги хранятся только в вашем браузере. Мы не публикуем и не продаём идеи пользователей.'],
+['Чем платный тариф лучше бесплатного?','Бесплатно доступны 10 запросов к AI в день, каталог и калькулятор. В тарифе «Основатель» запросы без лимита, бизнес-план, питч-дек, тексты и план запуска с трекингом.']];
+$('qa').innerHTML=QA.map(([q,a],i)=>`<div class="qi${i?'':' open'}"><button type="button" aria-expanded="${!i}" aria-controls="qb${i}" id="qq${i}">${q}<i aria-hidden="true"></i></button><div class="qb" id="qb${i}" role="region" aria-labelledby="qq${i}"><div><p>${a}</p></div></div></div>`).join('');
+$('qa').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const it=b.parentElement,on=!it.classList.contains('open');it.classList.toggle('open',on);b.setAttribute('aria-expanded',on);setTimeout(()=>ST&&ST.refresh(),650)});
+}
 renderCards(true);
 scrollFX();
 if(document.readyState==='complete')intro();else addEventListener('load',intro);
