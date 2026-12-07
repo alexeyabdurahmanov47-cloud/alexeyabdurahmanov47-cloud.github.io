@@ -1,0 +1,8 @@
+# Netlify: сайт + сервер AI-помощника (netlify/functions/chat.mjs).
+# Ключ Claude API задаётся в Netlify: Site configuration → Environment variables → ANTHROPIC_API_KEY.
+[build]
+  command = "mkdir -p dist && cp -r index.html favicon.svg brand img tokens dist/"
+  publish = "dist"
+
+[functions]
+  node_bundler = "esbuild"
