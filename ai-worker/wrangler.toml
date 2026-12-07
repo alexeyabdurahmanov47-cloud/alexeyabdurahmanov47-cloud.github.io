@@ -1,0 +1,6 @@
+name = "cashlab-ai"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Секретный ключ Claude задаётся командой (не храните его в файлах):
+#   npx wrangler secret put ANTHROPIC_API_KEY
