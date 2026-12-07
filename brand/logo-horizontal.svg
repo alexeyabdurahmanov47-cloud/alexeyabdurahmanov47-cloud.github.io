@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" width="300" height="64">
+  <rect width="64" height="64" rx="16" fill="#0b0a10"/>
+  <path d="M24 12h16M27 12v14L15 48a5 5 0 0 0 4.4 7.5h25.2A5 5 0 0 0 49 48L37 26V12" fill="none" stroke="#f4f2ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="44" r="8" fill="#ff5b2e"/>
+  <text x="80" y="45" font-family="Inter Tight, Inter, Arial, sans-serif" font-weight="900" font-size="38" letter-spacing="-1.5" fill="#0b0a10">CashLab</text>
+</svg>
