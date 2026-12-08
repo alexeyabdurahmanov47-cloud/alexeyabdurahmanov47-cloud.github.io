@@ -760,7 +760,7 @@ const renderLog=()=>{$('log').innerHTML='';add('assistant',t('Привет! Я C
 const warn=t=>{$('warn').hidden=!t;$('warn').textContent=t||''};
 let sample=null,busy=false,ctrl=null;
 // Адрес сервера AI-помощника (netlify/functions/chat.mjs или ai-worker). Пусто — чат работает только на claude.ai.
-const AI_URL='';
+const AI_URL='https://start-up-upbq.onrender.com/chat';
 const viaServer=async(msgs,{signal,onText}={})=>{
   const ses=store.get('cl-ses',null);
   const r=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json',...(ses?{authorization:'Bearer '+ses}:{})},body:JSON.stringify({messages:msgs}),signal});
