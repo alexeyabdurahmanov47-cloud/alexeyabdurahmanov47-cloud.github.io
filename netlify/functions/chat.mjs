@@ -51,35 +51,49 @@ function cleanMessages(input) {
 const reply = (statusCode, headers, body) => ({ statusCode, headers, body });
 
 // Бесплатный вариант: Google Gemini. Включается, если задан GEMINI_API_KEY (ключ с aistudio.google.com).
-// Модель можно сменить переменной GEMINI_MODEL.
-async function askGemini(messages) {
-  const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
-  try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
-        generationConfig: { maxOutputTokens: 8192, temperature: 0.7 },
-      }),
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      console.error("Gemini error:", r.status, JSON.stringify(data).slice(0, 500));
-      const code = r.status === 429 ? "rate_limited" : r.status === 400 || r.status === 401 || r.status === 403 ? "auth" : "api_" + r.status;
-      return `[[error:${code}]]`;
+// Сервер пробует модели по очереди: если одна перегружена (503) или недоступна, берёт следующую.
+// Свою модель можно поставить первой переменной GEMINI_MODEL.
+const GEMINI_MODELS = [...new Set([process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-2.0-flash"].filter(Boolean))];
+
+async function geminiOnce(model, messages) {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+    body: JSON.stringify({
+      contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+      generationConfig: { maxOutputTokens: 8192, temperature: 0.7 },
+    }),
+  });
+  const data = await r.json().catch(() => ({}));
+  return { status: r.status, ok: r.ok, data };
+}
+
+export async function askGemini(messages, log = []) {
+  let last = 0;
+  for (const model of GEMINI_MODELS) {
+    let res;
+    try { res = await geminiOnce(model, messages); }
+    catch (err) { log.push({ model, error: "connection" }); console.error("Gemini connection error:", model, err.message); continue; }
+    last = res.status;
+    if (!res.ok) {
+      const msg = res.data?.error?.message || "";
+      log.push({ model, status: res.status, message: msg.slice(0, 200) });
+      console.error("Gemini error:", model, res.status, msg.slice(0, 300));
+      if (res.status === 400 && /api key/i.test(msg)) return "[[error:auth]]";
+      if (res.status === 401 || res.status === 403) return "[[error:auth]]";
+      continue; // 404, 429, 500, 503 — пробуем следующую модель
     }
-    const c = data.candidates?.[0];
+    const c = res.data.candidates?.[0];
     let text = (c?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join("");
-    if (!text) return data.promptFeedback?.blockReason || c?.finishReason === "SAFETY"
-      ? "К сожалению, на этот запрос я ответить не могу. Попробуйте сформулировать его иначе."
-      : "[[error:empty]]";
+    log.push({ model, status: 200 });
+    if (!text) {
+      if (res.data.promptFeedback?.blockReason || c?.finishReason === "SAFETY") return "К сожалению, на этот запрос я ответить не могу. Попробуйте сформулировать его иначе.";
+      continue;
+    }
     if (c.finishReason === "MAX_TOKENS") text += "\n\n_(ответ получился длинным и обрезан — напишите «продолжи»)_";
     return text;
-  } catch (err) {
-    console.error("Gemini connection error:", err);
-    return "[[error:connection]]";
   }
+  return `[[error:${last === 429 ? "rate_limited" : last ? "api_" + last : "connection"}]]`;
 }
 
 export const handler = async (event, context) => {
