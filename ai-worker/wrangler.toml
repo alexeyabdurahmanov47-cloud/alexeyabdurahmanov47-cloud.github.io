@@ -10,7 +10,7 @@ compatibility_date = "2026-11-01"
 #   npx wrangler secret put RESEND_API_KEY    # ключ сервиса писем resend.com
 
 [vars]
-SITE_URL = "https://alexeyabdurahmanov47-cloud.github.io/start-up/"
+SITE_URL = "https://alexeyabdurahmanov47-cloud.github.io/"
 ALLOWED_ORIGINS = "https://alexeyabdurahmanov47-cloud.github.io"
 MAIL_FROM = "CashLab <login@cashlab.example>"   # адрес на вашем домене, подтверждённом в Resend
 PRICE_RUB = "990"
