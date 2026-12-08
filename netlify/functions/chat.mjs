@@ -53,7 +53,7 @@ const reply = (statusCode, headers, body) => ({ statusCode, headers, body });
 // Бесплатный вариант: Google Gemini. Включается, если задан GEMINI_API_KEY (ключ с aistudio.google.com).
 // Сервер пробует модели по очереди: если одна перегружена (503) или недоступна, берёт следующую.
 // Свою модель можно поставить первой переменной GEMINI_MODEL.
-const GEMINI_MODELS = [...new Set([process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-2.0-flash"].filter(Boolean))];
+const GEMINI_MODELS = [...new Set([process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.5-flash-lite"].filter(Boolean))];
 
 async function geminiOnce(model, messages) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
