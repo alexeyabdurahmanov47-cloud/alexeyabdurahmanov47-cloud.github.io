@@ -25,7 +25,7 @@ function tooManyRequests(ip) {
 const cors = (origin) => ({
   "Access-Control-Allow-Origin": origin,
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "content-type",
+  "Access-Control-Allow-Headers": "content-type, authorization",
   "Access-Control-Max-Age": "86400",
   Vary: "Origin",
 });

@@ -775,7 +775,8 @@ const viaServer=async(msgs,{signal,onText}={})=>{
 if(!window.claude?.use&&AI_URL)sample=viaServer;
 else if(window.claude?.use)window.claude.use('sample').then(s=>{sample=s;if(!s)warn(t('AI-помощник доступен, когда сайт открыт на claude.ai.'))}).catch(()=>warn(t('AI-помощник сейчас недоступен.')));else warn(t('AI-помощник доступен, когда сайт открыт на claude.ai.'));
 /* ===== вход по email и подписка (сервер: ai-worker/src/account.js) ===== */
-const API=AI_URL.replace(/\/(chat)?\/?$/,'');
+// Адрес сервера ai-worker (Cloudflare) для входа и оплаты. Пусто — «Оформить» пишет, что оплата скоро заработает.
+const API='';
 let SES=store.get('cl-ses',null),accView='main',accMail=store.get('cl-mail',''),accErr='',accBusy='',accConfirm=false,accPoll=0,accOk='';
 const ACC_ERR={bad_email:'Проверьте адрес почты.',wait:'Письмо уже отправлено. Новое можно запросить через минуту.',rate_limited:'Слишком много попыток. Попробуйте позже.',expired:'Ссылка устарела или уже использована. Запросите новую.',agree:'Отметьте согласие с офертой.',http:'Не получилось. Попробуйте ещё раз.'};
 const fmtDate=ms=>new Date(ms).toLocaleDateString(LANG==='en'?'en-GB':'ru-RU',{day:'numeric',month:'long',year:'numeric'});
@@ -860,7 +861,7 @@ setAcc(SES?ACC:null);
   else refreshAcc();
 }
 const send=async text=>{text=text.trim();if(!text||busy)return;
-  if(!sample){warn(t('AI-помощник ещё не подключился. Подождите пару секунд или откройте сайт на claude.ai.'));return}
+  if(!sample){warn(t(window.claude?.use?'AI-помощник ещё не подключился. Подождите пару секунд или откройте сайт на claude.ai.':'AI-помощник доступен, когда сайт открыт на claude.ai.'));return}
   if(!ACC?.active&&quota.n>=LIM){openM(t('Лимит на сегодня'),t('Бесплатные 10 запросов закончились. В тарифе «Основатель» запросы без лимита.'));return}
   busy=true;$('send').disabled=true;warn('');hist.push({role:'user',content:text});add('user',text);$('inp').value='';
   const out=add('assistant','');out.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
