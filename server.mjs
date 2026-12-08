@@ -1,5 +1,6 @@
 // CashLab · сервер AI-помощника для Render (или любого хостинга с Node.js).
-// Запуск: node server.mjs. Ключ Claude API — в переменной окружения ANTHROPIC_API_KEY.
+// Запуск: node server.mjs. Ключ — в переменной окружения GEMINI_API_KEY (бесплатно, aistudio.google.com)
+// или ANTHROPIC_API_KEY (Claude API).
 // Использует ту же логику, что и функция Netlify (netlify/functions/chat.mjs).
 import http from "node:http";
 import { handler } from "./netlify/functions/chat.mjs";

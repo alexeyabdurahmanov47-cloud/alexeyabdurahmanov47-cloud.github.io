@@ -47,6 +47,38 @@ function cleanMessages(input) {
 
 const reply = (statusCode, headers, body) => ({ statusCode, headers, body });
 
+// Бесплатный вариант: Google Gemini. Включается, если задан GEMINI_API_KEY (ключ с aistudio.google.com).
+// Модель можно сменить переменной GEMINI_MODEL.
+async function askGemini(messages) {
+  const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+        generationConfig: { maxOutputTokens: 8192, temperature: 0.7 },
+      }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      console.error("Gemini error:", r.status, JSON.stringify(data).slice(0, 500));
+      const code = r.status === 429 ? "rate_limited" : r.status === 400 || r.status === 401 || r.status === 403 ? "auth" : "api_" + r.status;
+      return `[[error:${code}]]`;
+    }
+    const c = data.candidates?.[0];
+    let text = (c?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join("");
+    if (!text) return data.promptFeedback?.blockReason || c?.finishReason === "SAFETY"
+      ? "К сожалению, на этот запрос я ответить не могу. Попробуйте сформулировать его иначе."
+      : "[[error:empty]]";
+    if (c.finishReason === "MAX_TOKENS") text += "\n\n_(ответ получился длинным и обрезан — напишите «продолжи»)_";
+    return text;
+  } catch (err) {
+    console.error("Gemini connection error:", err);
+    return "[[error:connection]]";
+  }
+}
+
 export const handler = async (event, context) => {
   const origin = event.headers.origin || "";
   if (!ALLOWED_ORIGINS.includes(origin)) return reply(403, {}, "Forbidden");
@@ -63,6 +95,7 @@ export const handler = async (event, context) => {
   if (!messages) return reply(400, h, "bad_request");
 
   const textHeaders = { ...h, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" };
+  if (process.env.GEMINI_API_KEY) return reply(200, textHeaders, await askGemini(messages));
   const client = new Anthropic();
   try {
     // Потоковый запрос к API (так не упираемся в тайм-ауты), сайту отдаём готовый ответ целиком.
