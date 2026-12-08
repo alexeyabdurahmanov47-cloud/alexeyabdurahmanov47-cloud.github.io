@@ -6,6 +6,8 @@ import Anthropic from "@anthropic-ai/sdk";
 const ALLOWED_ORIGINS = [
   "https://cashlab-ai.netlify.app",
   "https://alexeyabdurahmanov47-cloud.github.io",
+  // сайт на Render (тот же сервер)
+  "https://start-up-upbq.onrender.com",
   // локальный просмотр в VS Code (Live Server)
   "http://127.0.0.1:5500",
   "http://localhost:5500",
