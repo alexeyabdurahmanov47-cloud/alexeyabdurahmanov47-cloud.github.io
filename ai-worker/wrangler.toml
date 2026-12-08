@@ -2,5 +2,26 @@ name = "cashlab-ai"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
-# Секретный ключ Claude задаётся командой (не храните его в файлах):
+# Секреты задаются командами (не храните их в файлах):
 #   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put YK_SHOP_ID        # ЮKassa: shopId
+#   npx wrangler secret put YK_SECRET_KEY     # ЮKassa: секретный ключ
+#   npx wrangler secret put SESSION_SECRET    # любая случайная строка от 32 символов
+#   npx wrangler secret put RESEND_API_KEY    # ключ сервиса писем resend.com
+
+[vars]
+SITE_URL = "https://alexeyabdurahmanov47-cloud.github.io/start-up/"
+ALLOWED_ORIGINS = "https://alexeyabdurahmanov47-cloud.github.io"
+MAIL_FROM = "CashLab <login@cashlab.example>"   # адрес на вашем домене, подтверждённом в Resend
+PRICE_RUB = "990"
+FREE_PER_DAY = "10"
+YK_RECURRING = "0"   # "1" — после того как ЮKassa одобрит автоплатежи
+
+# Хранилище аккаунтов. Создайте: npx wrangler kv namespace create DB — и впишите id.
+[[kv_namespaces]]
+binding = "DB"
+id = "ВПИШИТЕ_ID_ИЗ_КОМАНДЫ"
+
+# Автопродление подписок: каждый день в 09:17 по Москве (06:17 UTC).
+[triggers]
+crons = ["17 6 * * *"]
