@@ -194,14 +194,20 @@ body{background:transparent}
 .btn-p:hover::after{transform:translateX(120%)}
 .st{animation:in .55s var(--ease) both}
 @media (prefers-reduced-motion:reduce){.st{animation:none}.btn-p::after{display:none}}
+.langs{display:flex;padding:3px;border:1px solid var(--border);border-radius:var(--r-pill);background:var(--surface)}
+.langs button{min-width:40px;height:38px;padding:0 8px;border-radius:var(--r-pill);font-size:13px;font-weight:600;color:var(--text-2);transition:background-color .2s,color .2s}
+.langs button:hover{color:var(--text)}
+.langs button[aria-pressed="true"]{background:var(--btn-bg);color:var(--btn-fg)}
+@media (max-width:520px){.langs button{min-width:34px;padding:0 4px}.hdr .wrap{gap:6px}.hdr .btn{padding:0 12px}}
 </style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"></div>
 <header class="hdr"><div class="wrap">
   <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#4338ff"/><path d="M9 12.5c4-1.7 7.6-1.4 11 1v15c-3.4-2.4-7-2.7-11-1z" fill="#fff"/><path d="M31 12.5c-4-1.7-7.6-1.4-11 1v15c3.4-2.4 7-2.7 11-1z" fill="#c6f35a"/></svg>Kasbim</a>
-  <a class="btn btn-s" href="#/code">💻<span class="hm"> Код</span></a>
-  <a class="btn btn-s" href="#/school">📚<span class="hm"> Школа</span></a>
+  <div class="langs" role="group" aria-label="Til / Язык / Language"><button type="button" data-l="uz" lang="uz">UZ</button><button type="button" data-l="ru" lang="ru">RU</button><button type="button" data-l="en" lang="en">EN</button></div>
+  <a class="btn btn-s" href="#/code">💻<span class="hm" id="hc"> Код</span></a>
+  <a class="btn btn-s" href="#/school">📚<span class="hm" id="hs"> Школа</span></a>
 </div></header>
 <main class="wrap" id="app"></main>
 
@@ -209,8 +215,67 @@ body{background:transparent}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const AI_URL='https://start-up-upbq.onrender.com/chat';
-const LANG=(()=>{try{return localStorage.getItem('kasbim-lang')||'ru'}catch(e){return 'ru'}})();
-const LANG_RULE=LANG==='uz'?'Отвечай на узбекском языке (латиница).':LANG==='en'?'Отвечай на английском языке.':'Отвечай на русском языке.';
+/* ===== Языки: ru / uz / en ===== */
+const LANGS=['ru','uz','en'];
+let LANG=(()=>{try{const s=localStorage.getItem('kasbim-lang');if(LANGS.includes(s))return s}catch(e){}const n=(navigator.language||'').slice(0,2);return n==='uz'?'uz':n==='en'?'en':'ru'})();
+const LI=()=>LANGS.indexOf(LANG);
+const rule=()=>LANG==='uz'?'Отвечай на узбекском языке (латиница).':LANG==='en'?'Отвечай на английском языке.':'Отвечай на русском языке.';
+const P3=(ru,uz,en)=>()=>[ru,uz,en][LI()];
+const U={
+ learn:['Обучение','O‘qish','Learning'],homeL:['Главная','Bosh sahifa','Home'],
+ hH:['Чему учимся сегодня?','Bugun nimani o‘rganamiz?','What shall we learn today?'],
+ hP:['Поэтапные уроки: теория, примеры и практика от лёгкой к сложной. Если что-то непонятно — в каждом уроке есть AI-помощник.','Bosqichma-bosqich darslar: nazariya, misollar va osondan qiyinga qarab amaliyot. Biror narsa tushunarsiz bo‘lsa, har bir darsda AI yordamchi bor.','Step-by-step lessons: theory, examples and practice from easy to hard. If something is unclear, every lesson has an AI helper.'],
+ code:['Программирование','Dasturlash','Coding'],codeS:['Код','Kod','Code'],
+ codeD:['Здание из 4 этажей: VS Code, Python, этичный хакинг, робототехника','4 qavatli bino: VS Code, Python, etik xakerlik, robototexnika','A 4-floor building: VS Code, Python, ethical hacking, robotics'],
+ school:['Школьные уроки','Maktab darslari','School lessons'],schoolS:['Школа','Maktab','School'],
+ schoolD:['Все предметы с 1 по 11 класс: объяснения по шагам и задачи по уровням','1-sinfdan 11-sinfgacha barcha fanlar: bosqichma-bosqich tushuntirish va darajali masalalar','Every subject from grade 1 to 11: step-by-step explanations and levelled tasks'],
+ floor:n=>[`${n} этаж`,`${n}-qavat`,`Floor ${n}`][LI()],
+ lessonsN:(d,n)=>[`${d}/${n} уроков`,`${d}/${n} dars`,`${d}/${n} lessons`][LI()],
+ bH:['Здание программирования','Dasturlash binosi','The coding building'],
+ bP1:['Поднимайтесь с первого этажа на четвёртый. На каждом этаже — уроки по шагам и практика: лёгкая, средняя, сложная. Когда готовы к большему, AI придумает задачу сложнее.','Birinchi qavatdan to‘rtinchisiga ko‘tariling. Har bir qavatda bosqichma-bosqich darslar va amaliyot bor: oson, o‘rta, qiyin. Ko‘prog‘iga tayyor bo‘lsangiz, AI qiyinroq masala o‘ylab topadi.','Climb from the first floor to the fourth. Each floor has step-by-step lessons and practice: easy, medium, hard. When you are ready for more, AI will come up with a harder task.'],
+ bP2:['Нажмите на этаж, чтобы войти.','Kirish uchun qavatni bosing.','Click a floor to go in.'],
+ floorsA:['Этажи','Qavatlar','Floors'],
+ tasksN:n=>[`${n} задания на практику`,`${n} ta amaliy topshiriq`,`${n} practice tasks`][LI()],
+ lessonOf:(i,n,lv)=>[`Урок ${i} из ${n} · ${lv}`,`${i}-dars, jami ${n} · ${lv}`,`Lesson ${i} of ${n} · ${lv}`][LI()],
+ lessonN:i=>[`Урок ${i}`,`${i}-dars`,`Lesson ${i}`][LI()],
+ practice:['Практика','Amaliyot','Practice'],harder:['Дай задачу сложнее ✦','Qiyinroq masala ber ✦','Give me a harder task ✦'],
+ back:['← Назад','← Orqaga','← Back'],next:['Дальше →','Keyingisi →','Next →'],toB:['К зданию →','Binoga →','To the building →'],
+ lDone:['Урок пройден ✓','Dars o‘tildi ✓','Lesson done ✓'],lFin:['Я прошёл урок','Darsni o‘tdim','I finished the lesson'],
+ prog:['Прогресс этажа','Qavatdagi natija','Floor progress'],progN:(d,n)=>[`${d} из ${n} уроков`,`${n} ta darsdan ${d} tasi`,`${d} of ${n} lessons`][LI()],
+ task:k=>[`Задание ${k}`,`${k}-topshiriq`,`Task ${k}`][LI()],
+ yourSol:['Ваше решение','Yechimingiz','Your solution'],
+ solPh:['Вставьте сюда своё решение или код…','Yechimingiz yoki kodingizni shu yerga yozing…','Paste your solution or code here…'],
+ check:['Проверить с AI','AI bilan tekshirish','Check with AI'],hint:['Подсказка','Maslahat','Hint'],
+ errAns:['Не удалось получить ответ. Попробуйте через минуту.','Javob olib bo‘lmadi. Bir daqiqadan keyin urinib ko‘ring.','Couldn’t get an answer. Try again in a minute.'],
+ writeFirst:['Сначала напишите решение.','Avval yechimni yozing.','Write your solution first.'],
+ errTask:['Не удалось создать задачу. Попробуйте через минуту.','Masala yaratib bo‘lmadi. Bir daqiqadan keyin urinib ko‘ring.','Couldn’t create a task. Try again in a minute.'],
+ aiT:['Не понял? Спроси AI','Tushunmadingizmi? AI’dan so‘rang','Didn’t get it? Ask AI'],
+ aiHello:['Спросите что угодно по этому уроку — объясню проще, приведу пример или разберу ваш код.','Bu dars bo‘yicha xohlagan savolingizni bering — soddaroq tushuntiraman, misol keltiraman yoki kodingizni ko‘rib chiqaman.','Ask anything about this lesson — I’ll explain it more simply, give an example or review your code.'],
+ aiPh:['Например: объясни шаг 2 проще','Masalan: 2-qadamni soddaroq tushuntir','For example: explain step 2 more simply'],
+ q:['Вопрос','Savol','Question'],send:['Отправить','Yuborish','Send'],aiA:['AI-помощник','AI yordamchi','AI helper'],
+ aiErr:['Не удалось получить ответ. Сервер мог «уснуть» — попробуйте ещё раз через минуту.','Javob olib bo‘lmadi. Server «uxlab qolgan» bo‘lishi mumkin — bir daqiqadan keyin yana urinib ko‘ring.','Couldn’t get an answer. The server may be asleep — try again in a minute.'],
+ gradesP:['Выберите класс.','Sinfni tanlang.','Choose a grade.'],
+ grade:g=>[`${g} класс`,`${g}-sinf`,`Grade ${g}`][LI()],
+ gradeSmall:n=>[`класс · ${n} предметов`,`sinf · ${n} ta fan`,`grade · ${n} subjects`][LI()],
+ subjP:['Выберите предмет.','Fanni tanlang.','Choose a subject.'],
+ topicsSub:g=>[`${g} класс · темы по порядку, от простого к сложному`,`${g}-sinf · mavzular tartib bilan, oddiydan murakkabga`,`Grade ${g} · topics in order, from simple to complex`][LI()],
+ topicSmall:['Объяснение по шагам + практика 4 уровней','Bosqichma-bosqich tushuntirish + 4 darajali amaliyot','Step-by-step explanation + 4-level practice'],
+ tl0:['Основа','Asos','Basics'],tl1:['Средний','O‘rta','Intermediate'],tl2:['Продвинутый','Yuqori','Advanced'],
+ errTopics:['Не удалось загрузить темы. Сервер AI мог «уснуть» — обновите страницу через минуту.','Mavzularni yuklab bo‘lmadi. AI server «uxlab qolgan» bo‘lishi mumkin — sahifani bir daqiqadan keyin yangilang.','Couldn’t load topics. The AI server may be asleep — refresh the page in a minute.'],
+ topicOf:(i,n)=>[`тема ${i} из ${n}`,`${i}-mavzu, jami ${n}`,`topic ${i} of ${n}`][LI()],
+ topicN:i=>[`Тема ${i}`,`${i}-mavzu`,`Topic ${i}`][LI()],
+ prep:['Готовим урок… Первый раз может занять до минуты.','Dars tayyorlanmoqda… Birinchi marta bir daqiqagacha vaqt olishi mumkin.','Preparing the lesson… The first time can take up to a minute.'],
+ tDone:['Тема пройдена ✓','Mavzu o‘tildi ✓','Topic done ✓'],tFin:['Я разобрался','Tushundim','I got it'],toT:['К темам →','Mavzularga →','To topics →'],
+ errLesson:['Не удалось подготовить урок. Сервер AI мог «уснуть» — обновите страницу через минуту.','Darsni tayyorlab bo‘lmadi. AI server «uxlab qolgan» bo‘lishi mumkin — sahifani bir daqiqadan keyin yangilang.','Couldn’t prepare the lesson. The AI server may be asleep — refresh the page in a minute.'],
+ translating:['','AI darsni o‘zbek tiliga tarjima qilmoqda… Birinchi marta bir daqiqagacha vaqt olishi mumkin.','AI is translating the lesson into English… The first time can take up to a minute.'],
+ trNote:['','Dars rus tilidan AI yordamida tarjima qilingan.','This lesson was translated from Russian by AI.'],
+ trFail:['','Tarjima qilib bo‘lmadi, dars rus tilida ko‘rsatilmoqda. Keyinroq sahifani yangilang.','Couldn’t translate, so the lesson is shown in Russian. Refresh the page later.'],
+ path:['Путь','Yo‘l','Breadcrumb']
+};
+const L=(k,...a)=>{const v=U[k];return typeof v==='function'?v(...a):v[LI()]};
+const LV_RU=['Лёгкий','Средний','Сложный','Эксперт'],LVT_RU=['Лёгкое','Среднее','Сложное','Эксперт'];
+const LV=[['Лёгкий','Oson','Easy'],['Средний','O‘rta','Medium'],['Сложный','Qiyin','Hard'],['Эксперт','Ekspert','Expert']];
+const lvName=ru=>{const i=Math.max(0,LV_RU.indexOf(ru));return LV[i][LI()]};
 
 /* ===== Markdown (заголовки, код, списки, жирный) ===== */
 function md(src){
@@ -694,9 +759,34 @@ const SUBJ={
  eng:['Английский язык','🇬🇧'],world:['Окружающий мир','🌍'],hist:['История','🏛️'],geo:['География','🗺️'],bio:['Биология','🌱'],phys:['Физика','⚛️'],chem:['Химия','🧪'],it:['Информатика','💻'],law:['Основы права','⚖️']};
 const GRADE_SUBJ=g=>g<=4?['math','rus','uzb','read','eng','world']:g<=6?['math','rus','uzb','lit','eng','hist','geo','bio','it']:g<=9?['alg','geom','rus','uzb','lit','eng','hist','geo','bio','phys','chem','it'].concat(g>=8?['law']:[]):['alg','geom','rus','uzb','lit','eng','hist','geo','bio','phys','chem','it','law'];
 
+/* ===== Названия этажей, уроков и предметов на трёх языках ===== */
+const FL_TR={
+ vscode:{name:['VS Code’da dasturlash','Coding in VS Code'],sub:['Muharrir, terminal, birinchi dasturlar','Editor, terminal, first programs'],
+  t:[['VS Code o‘rnatish va birinchi loyiha','Installing VS Code and your first project'],['Tezkor tugmalar va kengaytmalar','Shortcuts and extensions'],['Terminal: har kuni kerak bo‘ladigan buyruqlar','The terminal: commands you need every day'],['Git: loyiha tarixini saqlaymiz','Git: saving your project history'],['Debugging: xatolarni qanday topish','Debugging: how to find bugs']]},
+ python:{name:['Python','Python'],sub:['O‘zgaruvchilardan o‘z loyihalaringizgacha','From variables to your own projects'],
+  t:[['Birinchi dastur va o‘zgaruvchilar','Your first program and variables'],['if / elif / else shartlari','Conditions: if / elif / else'],['for va while sikllari','for and while loops'],['Ro‘yxatlar va lug‘atlar','Lists and dictionaries'],['Funksiyalar','Functions'],['Loyiha: Telegram-bot','Project: a Telegram bot']]},
+ hacking:{name:['Etik xakerlik','Ethical hacking'],sub:['Kiberxavfsizlik: qanday himoyalanish va hujumchi kabi fikrlash','Cybersecurity: how to defend and think like an attacker'],
+  t:[['Etik xakerlik nima va qonun','What ethical hacking is, and the law'],['Parollar va ikki bosqichli himoya','Passwords and two-factor authentication'],['Fishing va ijtimoiy muhandislik','Phishing and social engineering'],['Tarmoqlar: IP, portlar va internet qanday ishlaydi','Networks: IP, ports and how the internet works'],['Saytlar xavfsizligi: SQL-in’yeksiya va XSS','Website security: SQL injection and XSS']]},
+ robotics:{name:['Robototexnika','Robotics'],sub:['Arduino, datchiklar, motorlar va o‘z robotingiz','Arduino, sensors, motors and your own robot'],
+  t:[['Arduino nima va birinchi sketch','What Arduino is and your first sketch'],['Tugmalar va datchiklar','Buttons and sensors'],['Motorlar va servoprivodlar','Motors and servos'],['Ultratovushli masofa datchigi','The ultrasonic distance sensor'],['Loyiha: to‘siqlarni aylanib o‘tadigan robot','Project: an obstacle-avoiding robot']]}
+};
+const fName=f=>LANG==='ru'?f.name:FL_TR[f.id].name[LI()-1];
+const fSub=f=>LANG==='ru'?f.sub:FL_TR[f.id].sub[LI()-1];
+const lTitle=(f,i)=>LANG==='ru'?f.lessons[i].t:FL_TR[f.id].t[i][LI()-1];
+const SUBJ_TR={math:['Matematika','Math'],alg:['Algebra','Algebra'],geom:['Geometriya','Geometry'],rus:['Rus tili','Russian'],uzb:['O‘zbek tili','Uzbek'],read:['O‘qish','Reading'],lit:['Adabiyot','Literature'],eng:['Ingliz tili','English'],world:['Atrofimizdagi olam','The world around us'],hist:['Tarix','History'],geo:['Geografiya','Geography'],bio:['Biologiya','Biology'],phys:['Fizika','Physics'],chem:['Kimyo','Chemistry'],it:['Informatika','Computer science'],law:['Huquq asoslari','Law basics']};
+const sName=s=>LANG==='ru'?SUBJ[s][0]:SUBJ_TR[s][LI()-1];
+
+/* ===== Шапка: кнопки разделов и переключатель языка ===== */
+function syncHeader(){
+  document.documentElement.lang=LANG;
+  $('hc').textContent=' '+L('codeS');$('hs').textContent=' '+L('schoolS');
+  document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LANG));
+}
+document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',()=>{if(LANG===b.dataset.l)return;LANG=b.dataset.l;(()=>{try{localStorage.setItem('kasbim-lang',LANG)}catch(e){}})();syncHeader();route()}));
+
 /* ===== Роутер ===== */
 const app=$('app');
-function crumbs(list){return '<nav class="crumbs" aria-label="Путь">'+list.map((c,i)=>i<list.length-1?`<a href="${c[1]}">${esc(c[0])}</a><span aria-hidden="true">›</span>`:`<span aria-current="page">${esc(c[0])}</span>`).join('')+'</nav>'}
+function crumbs(list){return `<nav class="crumbs" aria-label="${L('path')}">`+list.map((c,i)=>i<list.length-1?`<a href="${c[1]}">${esc(c[0])}</a><span aria-hidden="true">›</span>`:`<span aria-current="page">${esc(c[0])}</span>`).join('')+'</nav>'}
 function route(){
   const p=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
   scrollTo(0,0);
@@ -712,146 +802,158 @@ function route(){
 addEventListener('hashchange',route);
 const done=store.get('kasbim-done',{});
 const markDone=k=>{done[k]=1;store.set('kasbim-done',done)};
+const here=h=>location.hash===h;
 
 function home(){
-  document.title='Kasbim — обучение';
-  app.innerHTML=`<div class="view">${crumbs([['Главная','index.html'],['Обучение','#/']])}
-  <h1>Чему учимся сегодня?</h1>
-  <p class="muted" style="margin-top:12px;max-width:60ch">Поэтапные уроки: теория, примеры и практика от лёгкой к сложной. Если что-то непонятно — в каждом уроке есть AI-помощник.</p>
+  document.title='Kasbim — '+L('learn');
+  app.innerHTML=`<div class="view">${crumbs([[L('homeL'),'index.html'],[L('learn'),'#/']])}
+  <h1>${L('hH')}</h1>
+  <p class="muted" style="margin-top:12px;max-width:60ch">${L('hP')}</p>
   <div class="doors">
-    <a class="door code" href="#/code"><span class="big" aria-hidden="true">&lt;/&gt;</span><b>Программирование</b><span>Здание из 4 этажей: VS Code, Python, этичный хакинг, робототехника</span></a>
-    <a class="door school" href="#/school"><span class="big" aria-hidden="true">1–11</span><b>Школьные уроки</b><span>Все предметы с 1 по 11 класс: объяснения по шагам и задачи по уровням</span></a>
+    <a class="door code" href="#/code"><span class="big" aria-hidden="true">&lt;/&gt;</span><b>${L('code')}</b><span>${L('codeD')}</span></a>
+    <a class="door school" href="#/school"><span class="big" aria-hidden="true">1–11</span><b>${L('school')}</b><span>${L('schoolD')}</span></a>
   </div></div>`;
 }
 function building(){
-  document.title='Программирование — Kasbim';
-  app.innerHTML=`<div class="view">${crumbs([['Обучение','#/'],['Программирование','#/code']])}
+  document.title=L('code')+' — Kasbim';
+  app.innerHTML=`<div class="view">${crumbs([[L('learn'),'#/'],[L('code'),'#/code']])}
   <div class="bwrap">
-    <div class="building" role="list" aria-label="Этажи">
+    <div class="building" role="list" aria-label="${L('floorsA')}">
       <div class="roof" aria-hidden="true"></div><span class="sign" aria-hidden="true">KASBIM CODE</span>
-      ${[...FLOORS].reverse().map(f=>{const d=f.lessons.filter((_,i)=>done[f.id+i]).length;return `<a class="floor" role="listitem" href="#/code/${f.id}" style="--c:${f.c}"><span class="num">${f.n}</span><span><b>${f.n} этаж · ${esc(f.name)}</b><small>${esc(f.sub)} · ${d}/${f.lessons.length} уроков</small></span><span class="win" aria-hidden="true"><i></i><i></i><i></i></span></a>`}).join('')}
+      ${[...FLOORS].reverse().map(f=>{const d=f.lessons.filter((_,i)=>done[f.id+i]).length;return `<a class="floor" role="listitem" href="#/code/${f.id}" style="--c:${f.c}"><span class="num">${f.n}</span><span><b>${L('floor',f.n)} · ${esc(fName(f))}</b><small>${esc(fSub(f))} · ${L('lessonsN',d,f.lessons.length)}</small></span><span class="win" aria-hidden="true"><i></i><i></i><i></i></span></a>`}).join('')}
       <div class="entry" aria-hidden="true"><i></i></div><div class="ground" aria-hidden="true"></div>
     </div>
-    <div class="binfo"><h1>Здание программирования</h1>
-      <p class="muted">Поднимайтесь с первого этажа на четвёртый. На каждом этаже — уроки по шагам и практика: лёгкая, средняя, сложная. Когда готовы к большему, AI придумает задачу сложнее.</p>
-      <p class="muted">Нажмите на этаж, чтобы войти.</p></div>
+    <div class="binfo"><h1>${L('bH')}</h1><p class="muted">${L('bP1')}</p><p class="muted">${L('bP2')}</p></div>
   </div></div>`;
 }
 function floorView(id){
   const f=FLOORS.find(x=>x.id===id);if(!f)return building();
-  document.title=f.name+' — Kasbim';
-  app.innerHTML=`<div class="view" style="--c:${f.c}">${crumbs([['Обучение','#/'],['Программирование','#/code'],[f.n+' этаж','#/code/'+f.id]])}
-  <div class="lhead"><span class="num">${f.n}</span><div><h1>${esc(f.name)}</h1><p class="muted">${esc(f.sub)}</p></div></div>
-  <div class="path">${f.lessons.map((l,i)=>`<a class="litem ${done[f.id+i]?'done':''}" href="#/code/${f.id}/${i}"><span class="n">${done[f.id+i]?'✓':i+1}</span><span><b>${esc(l.t)}</b><small>${l.tasks.length} задания на практику</small></span><span class="lvl">${l.lv}</span></a>`).join('')}</div></div>`;
+  document.title=fName(f)+' — Kasbim';
+  app.innerHTML=`<div class="view" style="--c:${f.c}">${crumbs([[L('learn'),'#/'],[L('code'),'#/code'],[L('floor',f.n),'#/code/'+f.id]])}
+  <div class="lhead"><span class="num">${f.n}</span><div><h1>${esc(fName(f))}</h1><p class="muted">${esc(fSub(f))}</p></div></div>
+  <div class="path">${f.lessons.map((l,i)=>`<a class="litem ${done[f.id+i]?'done':''}" href="#/code/${f.id}/${i}"><span class="n">${done[f.id+i]?'✓':i+1}</span><span><b>${esc(lTitle(f,i))}</b><small>${L('tasksN',l.tasks.length)}</small></span><span class="lvl">${lvName(l.lv)}</span></a>`).join('')}</div></div>`;
 }
-const LVL_CLASS={'Лёгкое':'lv1','Среднее':'lv2','Сложное':'lv3','Эксперт':'lv4'};
+
+/* Перевод урока: на узбекский и английский урок переводит AI один раз, перевод хранится в браузере */
+async function lessonText(f,i){
+  const l=f.lessons[i];
+  if(LANG==='ru')return {body:l.body,tasks:l.tasks.map(t=>t[1]),tr:false};
+  const key=`kasbim-tr1-${LANG}-${f.id}-${i}`,c=store.get(key,null);if(c)return {...c,tr:true};
+  const to=LANG==='uz'?'узбекский язык (латиница)':'английский язык';
+  const x=await askAI([{role:'user',content:`Переведи учебный урок на ${to}. Сохрани markdown-разметку: заголовки ##, списки, **жирный**, \`код\`. Код внутри блоков \`\`\` не меняй, переведи в нём только комментарии и текст в кавычках. Названия программ, команд, клавиш и сайтов оставь как есть. После урока напиши отдельной строкой ===TASKS=== и затем переведи задания: каждое на своей строке, в том же порядке, без нумерации. Выведи только перевод, без пояснений.\n\n${l.body}\n===TASKS===\n${l.tasks.map(t=>t[1]).join('\n')}`}]);
+  const [b,tk]=x.split(/^\s*=+\s*TASKS\s*=+\s*$/m);
+  const tasks=(tk||'').split('\n').map(s=>s.replace(/^\s*(?:\d+[.)]|[-*])\s*/,'').trim()).filter(Boolean);
+  if(!b||b.trim().length<l.body.length*.4)throw new Error('short');
+  const r={body:b.trim(),tasks:tasks.length===l.tasks.length?tasks:l.tasks.map(t=>t[1])};store.set(key,r);return {...r,tr:true};
+}
 function codeLesson(id,i){
   const f=FLOORS.find(x=>x.id===id),l=f&&f.lessons[i];if(!l)return floorView(id);
-  document.title=l.t+' — Kasbim';
+  const title=lTitle(f,i),h=location.hash;document.title=title+' — Kasbim';
   const ctx=`Урок «${l.t}» (раздел «${f.name}»). Конспект урока:\n${l.body.slice(0,2500)}`;
-  app.innerHTML=`<div class="view" style="--c:${f.c}">${crumbs([['Программирование','#/code'],[f.n+' этаж · '+f.name,'#/code/'+f.id],['Урок '+(i+1),'']])}
+  const dn=f.lessons.filter((_,k)=>done[f.id+k]).length;
+  app.innerHTML=`<div class="view" style="--c:${f.c}">${crumbs([[L('code'),'#/code'],[L('floor',f.n)+' · '+fName(f),'#/code/'+f.id],[L('lessonN',i+1),'']])}
   <div class="lesson"><article class="paper prose">
-    <span class="lvl">Урок ${i+1} из ${f.lessons.length} · ${l.lv}</span>
-    <h1 style="margin:14px 0 8px;font-size:clamp(28px,3.6vw,44px)">${esc(l.t)}</h1>
-    ${md(l.body)}
-    <div class="step">Практика</div>
-    <div class="tasks" id="tasks">${l.tasks.map((t,k)=>taskHTML(t[0],t[1],k)).join('')}</div>
-    <div class="ta" style="margin-top:16px"><button class="btn btn-s" id="harder" type="button">Дай задачу сложнее ✦</button></div>
-    <div class="nav2">${i>0?`<a class="btn btn-s" href="#/code/${f.id}/${i-1}">← Назад</a>`:'<span></span>'}
-      <button class="btn btn-p" id="fin" type="button">${done[f.id+i]?'Урок пройден ✓':'Я прошёл урок'}</button>
-      ${i<f.lessons.length-1?`<a class="btn btn-s" href="#/code/${f.id}/${i+1}">Дальше →</a>`:`<a class="btn btn-s" href="#/code">К зданию →</a>`}</div>
+    <span class="lvl">${L('lessonOf',i+1,f.lessons.length,lvName(l.lv))}</span>
+    <h1 style="margin:14px 0 8px;font-size:clamp(28px,3.6vw,44px)">${esc(title)}</h1>
+    <div id="lb"><div class="skel"><i></i><i style="width:92%"></i><i style="width:75%"></i><i></i><i style="width:60%"></i></div><p class="muted" style="font-size:14px">${L('translating')}</p></div>
+    <div class="nav2">${i>0?`<a class="btn btn-s" href="#/code/${f.id}/${i-1}">${L('back')}</a>`:'<span></span>'}
+      <button class="btn btn-p" id="fin" type="button">${done[f.id+i]?L('lDone'):L('lFin')}</button>
+      ${i<f.lessons.length-1?`<a class="btn btn-s" href="#/code/${f.id}/${i+1}">${L('next')}</a>`:`<a class="btn btn-s" href="#/code">${L('toB')}</a>`}</div>
   </article>
-  <aside class="side"><div class="box"><h3>Прогресс этажа</h3><p class="muted" style="font-size:14px">${f.lessons.filter((_,k)=>done[f.id+k]).length} из ${f.lessons.length} уроков</p><div class="prog"><i style="width:${f.lessons.filter((_,k)=>done[f.id+k]).length/f.lessons.length*100}%"></i></div></div>${aiPanel()}</aside></div></div>`;
-  wireTasks(ctx);wireAI(ctx);
-  $('fin').onclick=()=>{markDone(f.id+i);$('fin').textContent='Урок пройден ✓'};
-  let level=l.tasks.length;
-  $('harder').onclick=()=>moreTask(ctx,++level);
+  <aside class="side"><div class="box"><h3>${L('prog')}</h3><p class="muted" style="font-size:14px">${L('progN',dn,f.lessons.length)}</p><div class="prog"><i style="width:${dn/f.lessons.length*100}%"></i></div></div>${aiPanel()}</aside></div></div>`;
+  wireAI(ctx);
+  $('fin').onclick=()=>{markDone(f.id+i);$('fin').textContent=L('lDone')};
+  const fill=(t,note)=>{if(!here(h))return;
+    $('lb').innerHTML=(note?`<p class="muted" style="font-size:13.5px">${note}</p>`:'')+md(t.body)+`<div class="step">${L('practice')}</div><div class="tasks" id="tasks">${t.tasks.map((x,k)=>taskHTML(Math.max(0,LVT_RU.indexOf(l.tasks[k][0])),x,k)).join('')}</div>
+      <div class="ta" style="margin-top:16px"><button class="btn btn-s" id="harder" type="button">${L('harder')}</button></div>`;
+    wireTasks(ctx);let level=l.tasks.length;$('harder').onclick=()=>moreTask(ctx,++level)};
+  lessonText(f,i).then(t=>fill(t,t.tr?L('trNote'):'')).catch(()=>fill({body:l.body,tasks:l.tasks.map(t=>t[1])},`<span class="err" style="display:block">${L('trFail')}</span>`));
 }
-function taskHTML(lv,text,k){return `<div class="task" data-task="${esc(text)}"><div class="th"><b>Задание ${k+1}</b><span class="lvl ${LVL_CLASS[lv]||'lv4'}">${esc(lv)}</span></div><div>${md(text)}</div>
-  <label class="sr" for="ans${k}">Ваше решение</label><textarea id="ans${k}" placeholder="Вставьте сюда своё решение или код…"></textarea>
-  <div class="ta"><button class="btn btn-p chk" type="button">Проверить с AI</button><button class="btn btn-s hint" type="button">Подсказка</button></div><div class="fb" aria-live="polite"></div></div>`}
+function taskHTML(lvi,text,k){const lv=LV[Math.min(3,lvi)][LI()].replace(/ий$/,'ое').replace(/ый$/,'ое');return `<div class="task" data-task="${esc(text)}"><div class="th"><b>${L('task',k+1)}</b><span class="lvl lv${Math.min(3,lvi)+1}">${esc(LANG==='ru'?LVT_RU[Math.min(3,lvi)]:lv)}</span></div><div>${md(text)}</div>
+  <label class="sr" for="ans${k}">${L('yourSol')}</label><textarea id="ans${k}" placeholder="${L('solPh')}"></textarea>
+  <div class="ta"><button class="btn btn-p chk" type="button">${L('check')}</button><button class="btn btn-s hint" type="button">${L('hint')}</button></div><div class="fb" aria-live="polite"></div></div>`}
 function wireTasks(ctx){
   document.querySelectorAll('.task:not([data-w])').forEach(el=>{el.dataset.w=1;
     const fb=el.querySelector('.fb'),task=el.dataset.task;
     const run=async(prompt,btn)=>{btn.disabled=true;fb.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
-      try{await askAI([{role:'user',content:prompt}],x=>fb.innerHTML=md(x))}catch(e){fb.innerHTML='<div class="err">Не удалось получить ответ. Попробуйте через минуту.</div>'}btn.disabled=false};
-    el.querySelector('.chk').onclick=e=>{const a=el.querySelector('textarea').value.trim();if(!a){fb.innerHTML='<div class="err">Сначала напишите решение.</div>';return}
-      run(`Ты — доброжелательный учитель. ${LANG_RULE} ${ctx}\n\nЗадание: ${task}\n\nРешение ученика:\n${a}\n\nПроверь решение: скажи, верно ли оно, найди ошибки, объясни, как исправить, но не давай сразу полный готовый ответ, если ученик сильно ошибся. Коротко, по пунктам.`,e.target)};
-    el.querySelector('.hint').onclick=e=>run(`Ты — доброжелательный учитель. ${LANG_RULE} ${ctx}\n\nЗадание: ${task}\n\nДай одну короткую подсказку, с чего начать, без готового решения.`,e.target);
+      try{await askAI([{role:'user',content:prompt}],x=>fb.innerHTML=md(x))}catch(e){fb.innerHTML=`<div class="err">${L('errAns')}</div>`}btn.disabled=false};
+    el.querySelector('.chk').onclick=e=>{const a=el.querySelector('textarea').value.trim();if(!a){fb.innerHTML=`<div class="err">${L('writeFirst')}</div>`;return}
+      run(`Ты — доброжелательный учитель. ${rule()} ${ctx}\n\nЗадание: ${task}\n\nРешение ученика:\n${a}\n\nПроверь решение: скажи, верно ли оно, найди ошибки, объясни, как исправить, но не давай сразу полный готовый ответ, если ученик сильно ошибся. Коротко, по пунктам.`,e.target)};
+    el.querySelector('.hint').onclick=e=>run(`Ты — доброжелательный учитель. ${rule()} ${ctx}\n\nЗадание: ${task}\n\nДай одну короткую подсказку, с чего начать, без готового решения.`,e.target);
   });
 }
 async function moreTask(ctx,level){
   const b=$('harder');b.disabled=true;const box=document.createElement('div');box.className='task';box.innerHTML='<div class="skel"><i></i><i style="width:80%"></i><i style="width:60%"></i></div>';$('tasks').append(box);box.scrollIntoView({behavior:'smooth',block:'center'});
-  try{const x=await askAI([{role:'user',content:`Ты — учитель. ${LANG_RULE} ${ctx}\n\nПридумай ОДНО новое практическое задание по этой теме, сложнее предыдущих (уровень сложности ${level} из 10). Только формулировка задания, 2–5 предложений, без решения.`}]);
-    const lv=level<=4?'Сложное':'Эксперт';const tmp=document.createElement('div');tmp.innerHTML=taskHTML(lv,x,document.querySelectorAll('.task').length-1);box.replaceWith(tmp.firstElementChild);wireTasks(ctx)}
-  catch(e){box.innerHTML='<div class="err">Не удалось создать задачу. Попробуйте через минуту.</div>'}
+  try{const x=await askAI([{role:'user',content:`Ты — учитель. ${rule()} ${ctx}\n\nПридумай ОДНО новое практическое задание по этой теме, сложнее предыдущих (уровень сложности ${level} из 10). Только формулировка задания, 2–5 предложений, без решения.`}]);
+    const tmp=document.createElement('div');tmp.innerHTML=taskHTML(level<=4?2:3,x,document.querySelectorAll('.task').length-1);box.replaceWith(tmp.firstElementChild);wireTasks(ctx)}
+  catch(e){box.innerHTML=`<div class="err">${L('errTask')}</div>`}
   b.disabled=false;
 }
 
 /* ===== AI-панель урока ===== */
-function aiPanel(){return `<section class="ai" aria-label="AI-помощник"><div class="t"><i aria-hidden="true">✦</i>Не понял? Спроси AI</div><div class="log" id="alog" aria-live="polite"><div class="msg a">Спросите что угодно по этому уроку — объясню проще, приведу пример или разберу ваш код.</div></div><form id="af"><label class="sr" for="aq">Вопрос</label><textarea id="aq" rows="1" placeholder="Например: объясни шаг 2 проще"></textarea><button type="submit" aria-label="Отправить">↑</button></form></section>`}
+function aiPanel(){return `<section class="ai" aria-label="${L('aiA')}"><div class="t"><i aria-hidden="true">✦</i>${L('aiT')}</div><div class="log" id="alog" aria-live="polite"><div class="msg a">${L('aiHello')}</div></div><form id="af"><label class="sr" for="aq">${L('q')}</label><textarea id="aq" rows="1" placeholder="${L('aiPh')}"></textarea><button type="submit" aria-label="${L('send')}">↑</button></form></section>`}
 function wireAI(ctx){
   const hist=[];const log=$('alog'),q=$('aq');let busy=false;
-  const draw=extra=>{log.innerHTML='<div class="msg a">Спросите что угодно по этому уроку — объясню проще, приведу пример или разберу ваш код.</div>'+hist.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.content):md(m.content)}</div>`).join('')+(extra||'');log.scrollTop=log.scrollHeight};
+  const draw=extra=>{log.innerHTML=`<div class="msg a">${L('aiHello')}</div>`+hist.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.content):md(m.content)}</div>`).join('')+(extra||'');log.scrollTop=log.scrollHeight};
   q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('af').requestSubmit()}});
   $('af').onsubmit=async e=>{e.preventDefault();const v=q.value.trim();if(!v||busy)return;busy=true;q.value='';hist.push({role:'user',content:v});
     draw('<div class="msg a" id="ap"><span class="typing"><i></i><i></i><i></i></span></div>');
     const msgs=hist.slice(-10).map(m=>({...m}));if(msgs[0].role!=='user')msgs.shift();
-    msgs[0]={role:'user',content:`Ты — терпеливый учитель школы Kasbim. Объясняй просто, по шагам, с примерами; коротко. ${LANG_RULE}\n${ctx}\n\nВопрос ученика:\n`+msgs[0].content};
+    msgs[0]={role:'user',content:`Ты — терпеливый учитель школы Kasbim. Объясняй просто, по шагам, с примерами; коротко. ${rule()}\n${ctx}\n\nВопрос ученика:\n`+msgs[0].content};
     try{const x=await askAI(msgs,t=>{const p=$('ap');if(p){p.innerHTML=md(t);log.scrollTop=log.scrollHeight}});hist.push({role:'assistant',content:x});draw()}
-    catch(err){hist.pop();draw(`<div class="msg u">${esc(v)}</div><div class="msg a err">Не удалось получить ответ. Сервер мог «уснуть» — попробуйте ещё раз через минуту.</div>`)}
+    catch(err){hist.pop();draw(`<div class="msg u">${esc(v)}</div><div class="msg a err">${L('aiErr')}</div>`)}
     busy=false};
 }
 
 /* ===== Школа ===== */
 function grades(){
-  document.title='Школьные уроки — Kasbim';
-  app.innerHTML=`<div class="view">${crumbs([['Обучение','#/'],['Школа','#/school']])}<h1>Школьные уроки</h1><p class="muted" style="margin-top:12px">Выберите класс.</p>
-  <div class="grades">${Array.from({length:11},(_,i)=>i+1).map(g=>`<a class="grade" href="#/school/${g}"><b>${g}</b><small>класс · ${GRADE_SUBJ(g).length} предметов</small></a>`).join('')}</div></div>`;
+  document.title=L('school')+' — Kasbim';
+  app.innerHTML=`<div class="view">${crumbs([[L('learn'),'#/'],[L('schoolS'),'#/school']])}<h1>${L('school')}</h1><p class="muted" style="margin-top:12px">${L('gradesP')}</p>
+  <div class="grades">${Array.from({length:11},(_,i)=>i+1).map(g=>`<a class="grade" href="#/school/${g}"><b>${g}</b><small>${L('gradeSmall',GRADE_SUBJ(g).length)}</small></a>`).join('')}</div></div>`;
 }
 function subjects(g){
   if(!(g>=1&&g<=11))return grades();
-  document.title=g+' класс — Kasbim';
-  app.innerHTML=`<div class="view">${crumbs([['Школа','#/school'],[g+' класс','']])}<h1>${g} класс</h1><p class="muted" style="margin-top:12px">Выберите предмет.</p>
-  <div class="subjects">${GRADE_SUBJ(g).map(s=>`<a class="subj" href="#/school/${g}/${s}"><span class="ic" aria-hidden="true">${SUBJ[s][1]}</span><b>${SUBJ[s][0]}</b></a>`).join('')}</div></div>`;
+  document.title=L('grade',g)+' — Kasbim';
+  app.innerHTML=`<div class="view">${crumbs([[L('schoolS'),'#/school'],[L('grade',g),'']])}<h1>${L('grade',g)}</h1><p class="muted" style="margin-top:12px">${L('subjP')}</p>
+  <div class="subjects">${GRADE_SUBJ(g).map(s=>`<a class="subj" href="#/school/${g}/${s}"><span class="ic" aria-hidden="true">${SUBJ[s][1]}</span><b>${sName(s)}</b></a>`).join('')}</div></div>`;
 }
 async function topics(g,s){
   if(!SUBJ[s])return subjects(g);
-  const name=SUBJ[s][0];document.title=`${name}, ${g} класс — Kasbim`;
-  app.innerHTML=`<div class="view">${crumbs([['Школа','#/school'],[g+' класс','#/school/'+g],[name,'']])}<div class="lhead"><span class="num" style="background:var(--primary)">${SUBJ[s][1]}</span><div><h1>${name}</h1><p class="muted">${g} класс · темы по порядку, от простого к сложному</p></div></div><div class="path" id="tl"><div class="paper skel"><i></i><i style="width:85%"></i><i style="width:70%"></i><i style="width:90%"></i></div></div></div>`;
+  const name=sName(s),h=location.hash;document.title=`${name}, ${L('grade',g)} — Kasbim`;
+  app.innerHTML=`<div class="view">${crumbs([[L('schoolS'),'#/school'],[L('grade',g),'#/school/'+g],[name,'']])}<div class="lhead"><span class="num" style="background:var(--primary)">${SUBJ[s][1]}</span><div><h1>${name}</h1><p class="muted">${L('topicsSub',g)}</p></div></div><div class="path" id="tl"><div class="paper skel"><i></i><i style="width:85%"></i><i style="width:70%"></i><i style="width:90%"></i></div></div></div>`;
   const key=`kasbim-topics-${LANG}-${g}-${s}`;let list=store.get(key,null);
-  if(!list){try{const x=await askAI([{role:'user',content:`Составь список из 12 основных тем школьного предмета «${name}» для ${g} класса (программа школ Узбекистана / стран СНГ), в порядке изучения от простого к сложному. ${LANG_RULE} Формат: только нумерованный список, по одной теме в строке, без пояснений.`}]);
+  if(!list){try{const x=await askAI([{role:'user',content:`Составь список из 12 основных тем школьного предмета «${SUBJ[s][0]}» для ${g} класса (программа школ Узбекистана / стран СНГ), в порядке изучения от простого к сложному. ${rule()} Формат: только нумерованный список, по одной теме в строке, без пояснений.`}]);
       list=x.split('\n').map(l=>l.replace(/^\s*\d+[.)]\s*/,'').replace(/\*\*/g,'').trim()).filter(l=>l&&l.length<120).slice(0,14);if(list.length<3)throw 0;store.set(key,list)}
-    catch(e){$('tl').innerHTML=`<div class="err">Не удалось загрузить темы. Сервер AI мог «уснуть» — <a href="javascript:location.reload()">обновите страницу</a> через минуту.</div>`;return}}
-  if(location.hash!==`#/school/${g}/${s}`)return;
-  $('tl').innerHTML=list.map((t,i)=>`<a class="litem ${done['s'+g+s+i]?'done':''}" href="#/school/${g}/${s}/${i}"><span class="n">${done['s'+g+s+i]?'✓':i+1}</span><span><b>${esc(t)}</b><small>Объяснение по шагам + практика 4 уровней</small></span><span class="lvl">${i<4?'Основа':i<8?'Средний':'Продвинутый'}</span></a>`).join('');
+    catch(e){if(here(h))$('tl').innerHTML=`<div class="err">${L('errTopics')}</div>`;return}}
+  if(!here(h))return;
+  $('tl').innerHTML=list.map((t,i)=>`<a class="litem ${done['s'+g+s+i]?'done':''}" href="#/school/${g}/${s}/${i}"><span class="n">${done['s'+g+s+i]?'✓':i+1}</span><span><b>${esc(t)}</b><small>${L('topicSmall')}</small></span><span class="lvl">${L(i<4?'tl0':i<8?'tl1':'tl2')}</span></a>`).join('');
 }
 async function schoolLesson(g,s,i){
-  const name=SUBJ[s]&&SUBJ[s][0];const list=store.get(`kasbim-topics-${LANG}-${g}-${s}`,null);
+  const name=SUBJ[s]&&sName(s);const list=store.get(`kasbim-topics-${LANG}-${g}-${s}`,null);
   if(!name||!list||!list[i])return topics(g,s);
-  const topic=list[i];document.title=topic+' — Kasbim';
-  const ctx=`Школьный урок: предмет «${name}», ${g} класс, тема «${topic}».`;
-  app.innerHTML=`<div class="view">${crumbs([['Школа','#/school'],[g+' класс','#/school/'+g],[name,`#/school/${g}/${s}`],['Тема '+(i+1),'']])}
-  <div class="lesson"><article class="paper prose"><span class="lvl">${name} · ${g} класс · тема ${i+1} из ${list.length}</span><h1 style="margin:14px 0 8px;font-size:clamp(28px,3.6vw,44px)">${esc(topic)}</h1>
-  <div id="lb"><div class="skel"><i></i><i style="width:92%"></i><i style="width:75%"></i><i></i><i style="width:60%"></i></div><p class="muted" style="font-size:14px">Готовим урок… Первый раз может занять до минуты.</p></div>
-  <div class="nav2">${i>0?`<a class="btn btn-s" href="#/school/${g}/${s}/${i-1}">← Назад</a>`:'<span></span>'}<button class="btn btn-p" id="fin" type="button">${done['s'+g+s+i]?'Тема пройдена ✓':'Я разобрался'}</button>${i<list.length-1?`<a class="btn btn-s" href="#/school/${g}/${s}/${i+1}">Дальше →</a>`:`<a class="btn btn-s" href="#/school/${g}/${s}">К темам →</a>`}</div>
+  const topic=list[i],h=location.hash;document.title=topic+' — Kasbim';
+  const ctx=`Школьный урок: предмет «${SUBJ[s][0]}», ${g} класс, тема «${topic}».`;
+  app.innerHTML=`<div class="view">${crumbs([[L('schoolS'),'#/school'],[L('grade',g),'#/school/'+g],[name,`#/school/${g}/${s}`],[L('topicN',i+1),'']])}
+  <div class="lesson"><article class="paper prose"><span class="lvl">${name} · ${L('grade',g)} · ${L('topicOf',i+1,list.length)}</span><h1 style="margin:14px 0 8px;font-size:clamp(28px,3.6vw,44px)">${esc(topic)}</h1>
+  <div id="lb"><div class="skel"><i></i><i style="width:92%"></i><i style="width:75%"></i><i></i><i style="width:60%"></i></div><p class="muted" style="font-size:14px">${L('prep')}</p></div>
+  <div class="nav2">${i>0?`<a class="btn btn-s" href="#/school/${g}/${s}/${i-1}">${L('back')}</a>`:'<span></span>'}<button class="btn btn-p" id="fin" type="button">${done['s'+g+s+i]?L('tDone'):L('tFin')}</button>${i<list.length-1?`<a class="btn btn-s" href="#/school/${g}/${s}/${i+1}">${L('next')}</a>`:`<a class="btn btn-s" href="#/school/${g}/${s}">${L('toT')}</a>`}</div>
   </article><aside class="side">${aiPanel()}</aside></div></div>`;
-  $('fin').onclick=()=>{markDone('s'+g+s+i);$('fin').textContent='Тема пройдена ✓'};
+  $('fin').onclick=()=>{markDone('s'+g+s+i);$('fin').textContent=L('tDone')};
   wireAI(ctx);
   const key=`kasbim-lesson-${LANG}-${g}-${s}-${i}`;let body=store.get(key,null);
-  const show=b=>{const parts=b.split(/^#+\s*(?:Практика|Amaliyot|Practice).*$/mi);$('lb').innerHTML=md(parts[0])+(parts[1]?'<div class="step">Практика</div><div class="tasks" id="tasks"></div>':'');
+  const show=b=>{const parts=b.split(/^#+\s*(?:Практика|Amaliyot|Mashq\S*|Practice).*$/mi);$('lb').innerHTML=md(parts[0])+(parts[1]?`<div class="step">${L('practice')}</div><div class="tasks" id="tasks"></div>`:'');
     if(parts[1]){const tasks=parts[1].split('\n').map(l=>l.match(/^\s*(?:\d+[.)]|[-*])\s*(?:\*\*)?\s*(Уровень\s*\d|Daraja\s*\d|Level\s*\d)?[^:]*?:?\s*(.*)$/i)).filter(m=>m&&m[2]&&m[2].length>8);
-      const lv=['Лёгкое','Среднее','Сложное','Эксперт'];$('tasks').innerHTML=tasks.slice(0,8).map((m,k)=>taskHTML(lv[Math.min(3,Math.floor(k/2))],m[2].replace(/\*\*/g,''),k)).join('');wireTasks(ctx)}};
+      $('tasks').innerHTML=tasks.slice(0,8).map((m,k)=>taskHTML(Math.min(3,Math.floor(k/2)),m[2].replace(/\*\*/g,''),k)).join('');wireTasks(ctx)}};
   if(body){show(body);return}
-  try{body=await askAI([{role:'user',content:`Ты — опытный школьный учитель. ${LANG_RULE} Напиши подробный урок для ученика ${g} класса по предмету «${name}», тема «${topic}».
+  try{body=await askAI([{role:'user',content:`Ты — опытный школьный учитель. ${rule()} Напиши подробный урок для ученика ${g} класса по предмету «${SUBJ[s][0]}», тема «${topic}».
 Структура (заголовки через ##):
 ## Зачем это нужно — 2–3 предложения
 ## Шаг 1, ## Шаг 2, ## Шаг 3 (и больше, если нужно) — объяснение по шагам простым языком, с примерами и разобранными решениями
 ## Запомни — 3–5 главных правил списком
-## Практика — ровно 8 заданий нумерованным списком, от самых лёгких к сложным: задания 1–2 лёгкие, 3–4 средние, 5–6 сложные, 7–8 олимпиадного уровня. Только условия, без ответов.
-Пиши по возрасту ученика.`}],x=>{if(location.hash.endsWith(`/${s}/${i}`))$('lb').innerHTML=md(x)});
-    store.set(key,body);if(location.hash.endsWith(`/${s}/${i}`))show(body)}
-  catch(e){$('lb').innerHTML='<div class="err">Не удалось подготовить урок. Сервер AI мог «уснуть» — обновите страницу через минуту.</div>'}
+## ${['Практика','Amaliyot','Practice'][LI()]} — ровно 8 заданий нумерованным списком, от самых лёгких к сложным: задания 1–2 лёгкие, 3–4 средние, 5–6 сложные, 7–8 олимпиадного уровня. Только условия, без ответов.
+Заголовки тоже пиши на языке ответа, а заголовок раздела с заданиями — ровно «${['Практика','Amaliyot','Practice'][LI()]}». Пиши по возрасту ученика.`}],x=>{if(here(h))$('lb').innerHTML=md(x)});
+    store.set(key,body);if(here(h))show(body)}
+  catch(e){if(here(h))$('lb').innerHTML=`<div class="err">${L('errLesson')}</div>`}
 }
 /* ===== эффекты: пятно света за курсором, появление элементов по очереди ===== */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.floor,.litem,.grade,.subj,.task,.door');if(!c)return;
@@ -859,7 +961,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListe
 const stagger=()=>{let n=0;document.querySelectorAll('.path>*,.grades>*,.subjects>*,.building .floor,.doors>*,.tasks>.task').forEach(e=>{if(e.dataset.st)return;e.dataset.st=1;e.classList.add('st');e.style.animationDelay=Math.min(n++,12)*55+'ms';
   e.addEventListener('animationend',()=>{e.classList.remove('st');e.style.animationDelay=''},{once:true})})};
 new MutationObserver(stagger).observe(app,{childList:true,subtree:true});
-route();
+syncHeader();route();
 </script>
 </body>
 </html>
