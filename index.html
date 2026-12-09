@@ -91,7 +91,7 @@ section{padding:clamp(72px,10vw,128px) 0}
 .v1 .scr i{position:absolute;display:block;border-radius:6px;background:rgba(255,255,255,.18)}
 .v1 .play{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#fff;display:grid;place-items:center}
 .v1 .play svg{width:20px;height:20px;margin-left:3px;color:var(--blue)}
-.v1 h3{font-size:19px;margin-bottom:14px}
+.v1 .vt{font-family:var(--fh);font-weight:600;letter-spacing:-.02em;line-height:1.1;font-size:19px;margin-bottom:14px}
 .bar{height:8px;border-radius:8px;background:var(--blue-s);overflow:hidden}
 .bar i{display:block;height:100%;width:29%;border-radius:8px;background:var(--blue);transform-origin:left}
 .v1 .pr{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:8px}
@@ -295,7 +295,7 @@ footer .logo svg{width:28px;height:28px}
       <div class="card v1">
         <div class="top"><span data-i="vTag"></span><span class="tag" style="background:var(--it-s);color:var(--it)">Frontend</span></div>
         <div class="scr"><i style="left:8%;top:14%;width:34%;height:10%"></i><i style="left:8%;top:30%;width:52%;height:7%;opacity:.6"></i><i style="left:8%;top:64%;width:26%;height:22%"></i><i style="left:37%;top:64%;width:26%;height:22%"></i><i style="left:66%;top:64%;width:26%;height:22%"></i><span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></span></div>
-        <h3 data-i="vTitle"></h3>
+        <div class="vt" data-i="vTitle"></div>
         <div class="bar"><i id="pbar"></i></div>
         <div class="pr"><span data-i="vProg"></span><span>29%</span></div>
       </div>
