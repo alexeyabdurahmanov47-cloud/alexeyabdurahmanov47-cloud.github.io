@@ -200,6 +200,23 @@ body{background:transparent;padding-block:var(--bt)}
 @media (max-width:760px){.bk-page{background:var(--bg)}.bk-cv{border-radius:14px;background:var(--cover)}.bk-ed{box-shadow:0 0 0 1px var(--edge-b),0 0 0 3px var(--edge-a)}.bk-flip{display:none}}
 @media (prefers-reduced-motion:reduce){.bk-sh::before,.bk-sh::after{animation:none}.bk-flip{display:none}}
 @media print{.bk,.bk-page,.bk-flip{display:none}}
+/* ===== Эффекты: отклик на наведение и появление по очереди ===== */
+.floor,.litem,.grade,.subj,.task,.door{--mx:50%;--my:-200px}
+@media (hover:hover) and (pointer:fine){
+  .litem:hover,.grade:hover,.subj:hover,.task:hover{background-image:radial-gradient(340px circle at var(--mx) var(--my),color-mix(in srgb,var(--c,var(--primary)) 13%,transparent),transparent 65%)}
+  .floor:hover{background-image:radial-gradient(340px circle at var(--mx) var(--my),color-mix(in srgb,var(--c) 18%,transparent),transparent 65%)}
+}
+.door.code:hover{background:radial-gradient(420px circle at var(--mx) var(--my),rgba(255,255,255,.22),transparent 65%),radial-gradient(120% 80% at 100% 0%,#6c63ff,#2a22c9 60%,#170f8a)}
+.door.school:hover{background:radial-gradient(420px circle at var(--mx) var(--my),rgba(255,255,255,.22),transparent 65%),radial-gradient(120% 80% at 100% 0%,#3fd08a,#0b8f63 60%,#065a3e)}
+.door .big{transition:transform .6s var(--ease)}.door:hover .big{transform:translate(-10px,10px) rotate(-6deg)}
+.crumbs a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .35s var(--ease),color .2s}
+.crumbs a:hover{background-size:100% 1.5px}
+.logo svg{transition:transform .4s cubic-bezier(.3,1.6,.5,1)}.logo:hover svg{transform:rotate(-8deg) scale(1.08)}
+.btn-p{position:relative;overflow:hidden;isolation:isolate}
+.btn-p::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.32) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--ease);pointer-events:none}
+.btn-p:hover::after{transform:translateX(120%)}
+.st{animation:in .55s var(--ease) both}
+@media (prefers-reduced-motion:reduce){.st{animation:none}.btn-p::after{display:none}}
 </style>
 </head>
 <body>
@@ -859,6 +876,12 @@ async function schoolLesson(g,s,i){
     store.set(key,body);if(location.hash.endsWith(`/${s}/${i}`))show(body)}
   catch(e){$('lb').innerHTML='<div class="err">Не удалось подготовить урок. Сервер AI мог «уснуть» — обновите страницу через минуту.</div>'}
 }
+/* ===== эффекты: пятно света за курсором, появление элементов по очереди ===== */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.floor,.litem,.grade,.subj,.task,.door');if(!c)return;
+  const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
+const stagger=()=>{let n=0;document.querySelectorAll('.path>*,.grades>*,.subjects>*,.building .floor,.doors>*,.tasks>.task').forEach(e=>{if(e.dataset.st)return;e.dataset.st=1;e.classList.add('st');e.style.animationDelay=Math.min(n++,12)*55+'ms';
+  e.addEventListener('animationend',()=>{e.classList.remove('st');e.style.animationDelay=''},{once:true})})};
+new MutationObserver(stagger).observe(app,{childList:true,subtree:true});
 route();
 </script>
 </body>

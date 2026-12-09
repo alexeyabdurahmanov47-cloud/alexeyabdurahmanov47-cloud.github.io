@@ -237,7 +237,8 @@ section{padding:clamp(64px,8vw,104px) 0}
 
 /* ===== Цены ===== */
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s4);align-items:stretch}
-@media (max-width:900px){.plans{grid-template-columns:1fr;max-width:520px}}
+@media (max-width:900px){.plans{grid-template-columns:minmax(0,1fr);max-width:520px}}
+@media (max-width:480px){.plan{padding:22px}.plan .pp{font-size:clamp(21px,6.4vw,24px)}}
 .plan{padding:28px;display:flex;flex-direction:column;position:relative}
 .plan h3{margin-bottom:18px;padding-right:120px}
 .plan .pp{font-family:var(--font-display);font-weight:600;font-size:clamp(24px,2.4vw,30px);letter-spacing:-.03em;margin-bottom:var(--s1)}
@@ -427,6 +428,56 @@ body{background:transparent;padding-block:var(--bt)}
 @media (max-width:760px){.bk-page{background:var(--bg)}.bk-cv{border-radius:14px;background:var(--cover)}.bk-ed{box-shadow:0 0 0 1px var(--edge-b),0 0 0 3px var(--edge-a)}.bk-flip{display:none}}
 @media (prefers-reduced-motion:reduce){.bk-sh::before,.bk-sh::after{animation:none}.bk-flip{display:none}}
 @media print{.bk,.bk-page,.bk-flip{display:none}}
+/* ===== Эффекты: отклик на наведение, прокрутка, атмосфера ===== */
+/* 1. Карточки: подъём и световое пятно за курсором */
+.tile,.plan,.step{transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .3s}
+.course,.tile,.plan,.step{--mx:50%;--my:-200px}
+@media (hover:hover) and (pointer:fine){
+  .course:hover,.tile:hover,.plan:hover,.step:hover{background-image:radial-gradient(380px circle at var(--mx) var(--my),color-mix(in srgb,var(--primary) 13%,transparent),transparent 65%)}
+  .tile:hover,.plan:hover{transform:translateY(-5px);box-shadow:var(--shadow-2)}
+  .step:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--lime) 45%,transparent);background-image:radial-gradient(320px circle at var(--mx) var(--my),color-mix(in srgb,var(--lime) 14%,transparent),transparent 65%)}
+  .t5:hover{background-image:radial-gradient(380px circle at var(--mx) var(--my),rgba(255,255,255,.45),transparent 65%)}
+  .t2:hover,.plan.pop:hover,.t1:hover{background-image:radial-gradient(380px circle at var(--mx) var(--my),rgba(255,255,255,.16),transparent 65%)}
+}
+/* 2. Ссылки: выезжающая линия; иконки: живой отклик; кнопка: блик */
+.nav a{position:relative}
+.nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:var(--primary);transform:scaleX(0);transform-origin:100% 50%;transition:transform .35s var(--ease)}
+.nav a:hover{background:none}
+.nav a:hover::after,.nav a:focus-visible::after{transform:scaleX(1);transform-origin:0 50%}
+footer a:not(.logo),.tile a.more{background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .35s var(--ease)}
+footer a:not(.logo):hover,.tile a.more:hover{background-size:100% 1.5px}
+.ibtn svg,.theme svg,.fab .ava svg,.logo svg{transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.ibtn:hover svg{transform:rotate(-14deg) scale(1.15)}
+.theme:hover svg{transform:rotate(40deg)}
+.fab:hover .ava svg{transform:rotate(180deg) scale(1.1)}
+.logo:hover svg{transform:rotate(-8deg) scale(1.08)}
+.btn-p{position:relative;overflow:hidden;isolation:isolate}
+.btn-p::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.32) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--ease);pointer-events:none}
+.btn-p:hover::after{transform:translateX(120%)}
+/* 3. Световое пятно в первом экране следует за курсором */
+.hglow{position:absolute;left:0;top:0;z-index:-1;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;opacity:.75;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--primary) 26%,transparent),transparent),radial-gradient(closest-side at 70% 70%,color-mix(in srgb,var(--lime) 30%,transparent),transparent);
+  animation:hg 9s ease-in-out infinite alternate}
+@keyframes hg{to{transform:scale(1.25) rotate(40deg)}}
+/* 4. Бегущая строка с направлениями */
+.tick{overflow:hidden;padding:var(--s5) 0;border-block:1px solid var(--border);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.tick-t{display:flex;width:max-content;align-items:center;gap:var(--s5);animation:tk 48s linear infinite}
+.tick:hover .tick-t{animation-play-state:paused}
+.tick span{font:600 clamp(22px,2.6vw,34px)/1 var(--font-display);letter-spacing:-.03em;white-space:nowrap}
+.tick span.o{color:transparent;-webkit-text-stroke:1.2px var(--text)}
+.tick i{font-style:normal;color:var(--primary);font-size:20px}
+@keyframes tk{to{transform:translateX(-50%)}}
+/* 5. Текст: печатная машинка и подъём слов в заголовках */
+.eyebrow.typing-on::after{content:"";width:2px;height:1.2em;background:currentColor;margin-left:2px;animation:car .8s steps(1) infinite}
+@keyframes car{50%{opacity:0}}
+.wr .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.wr .w>span{display:inline-block;transform:translateY(110%);transition:transform .9s var(--ease);transition-delay:calc(var(--wi)*70ms)}
+.wr.in .w>span{transform:none}
+@media (prefers-reduced-motion:reduce){
+  .hglow{display:none}.tick-t{animation:none}.tick{overflow-x:auto}
+  .wr .w>span{transform:none;transition:none}.eyebrow.typing-on::after{display:none}
+  .btn-p::after{display:none}.tile:hover,.plan:hover,.step:hover{transform:none}
+}
 </style>
 </head>
 <body class="no-js">
@@ -468,7 +519,7 @@ body{background:transparent;padding-block:var(--bt)}
 <section class="hero">
   <canvas id="h3d" aria-hidden="true"></canvas>
   <div class="wrap">
-    <div>
+    <div data-par="-.18">
       <div class="eyebrow rv" data-i="heroEye"></div>
       <h1 class="rv" data-h="heroH"></h1>
       <p class="lead rv" data-i="heroLead"></p>
@@ -486,6 +537,7 @@ body{background:transparent;padding-block:var(--bt)}
     <div class="vis" aria-hidden="true"></div>
   </div>
 </section>
+<div class="tick" aria-hidden="true"><div class="tick-t" id="tick"></div></div>
 
 <section id="why">
   <div class="wrap">
@@ -758,7 +810,7 @@ function renderCourses(){
 const CAT_IMG={it:'c-it',design:'c-design',mkt:'c-mkt',lang:'c-lang'};
 const PLACES=[['g-home','gHome'],['g-cafe','gCafe'],['g-park','gPark'],['g-team','gTeam']];
 function renderMedia(){
-  $('cats').innerHTML=Object.keys(CAT_IMG).map(c=>{const n=COURSES.filter(x=>x[0]===c).length;return `<button type="button" class="cat mrv" data-cat="${c}" aria-pressed="${filter===c}"><img src="img/${CAT_IMG[c]}.webp" alt="" width="960" height="640" loading="lazy" decoding="async"><span class="go2" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span><span class="ct"><b>${t(c)}</b><small>${t(n===1?'nCourse1':'nCourse').replace('%',n)}</small></span></button>`}).join('');
+  $('cats').innerHTML=Object.keys(CAT_IMG).map(c=>{const n=COURSES.filter(x=>x[0]===c).length;return `<button type="button" class="cat mrv" data-cat="${c}" aria-pressed="${filter===c}"><img data-par=".05" data-max="10" src="img/${CAT_IMG[c]}.webp" alt="" width="960" height="640" loading="lazy" decoding="async"><span class="go2" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span><span class="ct"><b>${t(c)}</b><small>${t(n===1?'nCourse1':'nCourse').replace('%',n)}</small></span></button>`}).join('');
   const fig=(p,hid)=>`<figure${hid?' aria-hidden="true"':''}><img src="img/${p[0]}.webp" alt="${hid?'':t(p[1])}" width="640" height="800" loading="lazy" decoding="async"><figcaption>${t(p[1])}</figcaption></figure>`;
   $('track').innerHTML=PLACES.map(p=>fig(p,0)).join('')+PLACES.map(p=>fig(p,1)).join('');
   watchMedia();
@@ -777,6 +829,7 @@ function render(){
   $('qs').innerHTML=['q1','q2','q3','q4'].map(k=>`<button type="button" data-q="${k}">${t(k)}</button>`).join('');
   ['enE','epE','eok'].forEach(id=>{const k=$(id).dataset.k;$(id).textContent=k?t(k):''});
   if(!busy)drawLog();
+  fxText();
 }
 document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',()=>{LANG=b.dataset.l;try{localStorage.setItem('kasbim-lang',LANG)}catch(e){}render()}));
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;filter=b.dataset.c;renderCourses();syncCats()});
@@ -802,7 +855,7 @@ mnav.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&mnav.classList.contains('on')){setMenu(false);burger.focus()}});
 
 /* появление блоков */
-const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{rootMargin:'0px 0px -8% 0px'}):null;
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){const el=x.target;el.classList.add('in');io.unobserve(el);setTimeout(()=>el.style.transitionDelay='',1200)}}),{rootMargin:'0px 0px -8% 0px'}):null;
 document.querySelectorAll('.rv').forEach(e=>{if(!io){e.classList.add('in');return}const g=e.parentElement;e.style.transitionDelay=Math.min([...g.children].indexOf(e),4)*70+'ms';io.observe(e)});
 
 
@@ -906,6 +959,41 @@ ef.addEventListener('submit',e=>{e.preventDefault();$('eok').dataset.k='';$('eok
   ef.reset();$('eok').dataset.k='eDone';$('eok').textContent=t('eDone');
 });
 
+/* ===== эффекты ===== */
+function fxText(){
+  /* заголовки разделов: слова поднимаются по очереди, когда раздел появляется на экране */
+  document.querySelectorAll('section h2[data-i]').forEach(h=>{
+    const w=h.textContent.trim().split(/\s+/);
+    h.innerHTML=w.map((x,i)=>`<span class="w"><span style="--wi:${i}">${esc(x)}</span></span>`).join(' ');
+    if(!h.classList.contains('wr')){h.classList.add('wr');if(io&&!RM)io.observe(h);else h.classList.add('in')}
+  });
+  /* надпись над заголовком первого экрана печатается */
+  const ey=document.querySelector('.hero .eyebrow');
+  if(ey&&!RM){const full=ey.textContent;let i=0;ey.textContent='';ey.classList.add('typing-on');clearInterval(fxText.tw);
+    fxText.tw=setInterval(()=>{ey.textContent=full.slice(0,++i);if(i>=full.length){clearInterval(fxText.tw);setTimeout(()=>ey.classList.remove('typing-on'),1800)}},42)}
+  /* бегущая строка: направления и курсы на выбранном языке */
+  const tk=$('tick');
+  if(tk){const items=[t('nCodeB'),t('nSchoolB'),...COURSES.map(c=>pick(c[5]))].map(x=>x.replace(/^[^\p{L}\d]+/u,''));
+    const row=items.map((x,i)=>`<span${i%2?' class="o"':''}>${esc(x)}</span><i>✦</i>`).join('');tk.innerHTML=row+row}
+}
+{
+  const FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  /* световое пятно на карточке следует за курсором */
+  if(FINE)document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.course,.tile,.plan,.step');if(!c)return;
+    const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
+  /* мягкое свечение в первом экране плывёт за курсором */
+  const hs=document.querySelector('.hero');
+  if(hs&&FINE&&!RM){const g=document.createElement('div');g.className='hglow';g.setAttribute('aria-hidden','true');hs.prepend(g);
+    let gx=hs.clientWidth*.72,gy=hs.clientHeight*.45,tx=gx,ty=gy,run=0;g.style.translate=`${gx}px ${gy}px`;
+    const step=()=>{gx+=(tx-gx)*.07;gy+=(ty-gy)*.07;g.style.translate=`${gx.toFixed(1)}px ${gy.toFixed(1)}px`;if(Math.abs(tx-gx)+Math.abs(ty-gy)>.6)requestAnimationFrame(step);else run=0};
+    hs.addEventListener('pointermove',e=>{const r=hs.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top;if(!run){run=1;requestAnimationFrame(step)}},{passive:true})}
+  /* параллакс: элементы с data-par сдвигаются медленнее или быстрее прокрутки */
+  if(!RM){let tk=0;
+    const upd=()=>{tk=0;const vh=innerHeight,k=innerWidth<760?.5:1;
+      document.querySelectorAll('[data-par]').forEach(el=>{const r=el.parentElement.getBoundingClientRect();if(r.bottom<-300||r.top>vh+300)return;
+        const m=+(el.dataset.max||80);let o=(r.top+r.height/2-vh/2)*(+el.dataset.par)*k;o=Math.max(-m,Math.min(m,o));el.style.translate=`0 ${o.toFixed(1)}px`})};
+    addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd,{passive:true});setTimeout(upd,50)}
+}
 render();
 
 /* ===== 3D на первом экране: книги, карандаши, ручки и тетради летают вокруг ===== */
