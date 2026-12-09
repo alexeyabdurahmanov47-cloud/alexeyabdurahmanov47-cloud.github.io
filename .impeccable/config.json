@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-09T13:58:39.108Z",
+        "reason": "Claude triage: .dot in the chat header is static (no animation); only the typing indicator animates, and only while a reply is actually loading"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-09T14:15:00.660Z",
+        "reason": "Claude triage: user asked for images with smooth animations; the photo strip is decorative, pauses on hover and is static under prefers-reduced-motion"
+      }
+    ]
+  }
+}
