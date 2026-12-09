@@ -12,7 +12,7 @@ let lastDiag = 0;
 
 // Раздаём сам сайт: только эти файлы и папки, остальное (код сервера, настройки) не отдаётся.
 const ROOT = nodePath.dirname(fileURLToPath(import.meta.url));
-const PUBLIC_FILES = new Set(["index.html", "offer.html", "favicon.svg"]);
+const PUBLIC_FILES = new Set(["index.html", "learn.html", "offer.html", "favicon.svg"]);
 const PUBLIC_DIRS = ["img/", "vendor/", "brand/", "tokens/"];
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".ico": "image/x-icon" };
 

@@ -136,7 +136,7 @@ section{padding:clamp(64px,8vw,104px) 0}
 .hero h1 em{font-style:normal;color:var(--primary);position:relative;z-index:0;white-space:nowrap}
 .hero h1 em::after{content:"";position:absolute;left:-.04em;right:-.04em;bottom:.02em;height:.2em;background:var(--lime);border-radius:.08em;z-index:-1;transform:skewX(-8deg)}
 .hero .lead{margin-bottom:var(--s6)}
-.cta{display:flex;flex-wrap:wrap;gap:var(--s3)}
+.cta{display:flex;flex-wrap:wrap;gap:var(--s3)}.cta.learn{margin-top:var(--s3)}
 .facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:var(--s3) var(--s7);margin-top:var(--s7);padding-top:var(--s6);border-top:1px solid var(--border)}
 .facts b{display:block;font-family:var(--font-display);font-weight:600;font-size:clamp(21px,2.4vw,30px);letter-spacing:-.03em;white-space:nowrap}
 .facts span{font-size:var(--t-s);color:var(--text-3)}
@@ -411,7 +411,7 @@ footer .logo svg{width:28px;height:28px}
   <div class="wrap">
     <a class="logo" href="#top" aria-label="Kasbim"><svg aria-hidden="true"><use href="#i-logo"/></svg><span>Kasbim</span></a>
     <nav class="nav" aria-label="Main">
-      <a href="#courses" data-i="nCourses"></a><a href="#how" data-i="nHow"></a><a href="#pricing" data-i="nPrice"></a><a href="#ai" data-i="nAi"></a><a href="#faq" data-i="nFaq"></a>
+      <a href="learn.html#/code" data-i="nCode"></a><a href="learn.html#/school" data-i="nSchool"></a><a href="#courses" data-i="nCourses"></a><a href="#how" data-i="nHow"></a><a href="#pricing" data-i="nPrice"></a><a href="#ai" data-i="nAi"></a><a href="#faq" data-i="nFaq"></a>
     </nav>
     <div class="langs" role="group" aria-label="Til / Язык / Language">
       <button type="button" data-l="uz" aria-pressed="false" lang="uz">UZ</button><button type="button" data-l="ru" aria-pressed="true" lang="ru">RU</button><button type="button" data-l="en" aria-pressed="false" lang="en">EN</button>
@@ -422,7 +422,7 @@ footer .logo svg{width:28px;height:28px}
   </div>
 </header>
 <nav class="mnav" id="mnav" aria-label="Mobile">
-  <a href="#courses" data-i="nCourses"></a><a href="#how" data-i="nHow"></a><a href="#pricing" data-i="nPrice"></a><a href="#ai" data-i="nAi"></a><a href="#faq" data-i="nFaq"></a>
+  <a href="learn.html#/code" data-i="nCode"></a><a href="learn.html#/school" data-i="nSchool"></a><a href="#courses" data-i="nCourses"></a><a href="#how" data-i="nHow"></a><a href="#pricing" data-i="nPrice"></a><a href="#ai" data-i="nAi"></a><a href="#faq" data-i="nFaq"></a>
   <a class="btn btn-p" href="#enroll" data-i="cta"></a>
 </nav>
 
@@ -438,6 +438,7 @@ footer .logo svg{width:28px;height:28px}
         <a class="btn btn-p" href="#ai"><span data-i="heroB1"></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-s" href="#courses" data-i="heroB2"></a>
       </div>
+      <div class="cta learn rv"><a class="btn btn-s" href="learn.html#/code" data-i="nCodeB"></a><a class="btn btn-s" href="learn.html#/school" data-i="nSchoolB"></a></div>
       <div class="facts rv">
         <div><b>12</b><span data-i="f1"></span></div>
         <div><b data-i="f2v"></b><span data-i="f2"></span></div>
@@ -632,7 +633,7 @@ cta:['Записаться','Yozilish','Enroll'],menu:['Меню','Menyu','Menu'
 heroEye:['Онлайн-школа профессий','Kasblar onlayn-maktabi','Online school of professions'],
 heroH:['Профессия, которая станет <em>работой</em>','<em>Ish</em> beradigan kasbni o‘rganing','Learn a skill that becomes <em>a job</em>'],
 heroLead:['IT, дизайн, маркетинг и языки онлайн. Уроки на узбекском и русском, разборы с наставником и проект в портфолио к концу курса.','IT, dizayn, marketing va tillar — onlayn. Darslar o‘zbek va rus tillarida, murabbiy bilan tahlillar va kurs oxirida portfolio uchun loyiha.','IT, design, marketing and languages online. Lessons in Uzbek and Russian, mentor reviews and a portfolio project by the end of the course.'],
-heroB1:['Подобрать курс с AI','Kursni AI bilan tanlash','Find a course with AI'],heroB2:['Смотреть курсы','Kurslarni ko‘rish','Browse courses'],
+nCode:['Программирование','Dasturlash','Coding'],nSchool:['Школа','Maktab','School'],nCodeB:['💻 Программирование — 4 этажа','💻 Dasturlash — 4 qavat','💻 Coding — 4 floors'],nSchoolB:['📚 Школьные уроки 1–11','📚 Maktab darslari 1–11','📚 School lessons 1–11'],heroB1:['Подобрать курс с AI','Kursni AI bilan tanlash','Find a course with AI'],heroB2:['Смотреть курсы','Kurslarni ko‘rish','Browse courses'],
 f1:['курсов','ta kurs','courses'],f2v:['2–7 мес','2–7 oy','2–7 mo'],f2:['длится обучение','o‘qish davomiyligi','course length'],f3:['первый урок','birinchi dars','first lesson'],
 vTag:['Урок 14 из 48','48 tadan 14-dars','Lesson 14 of 48'],vTitle:['Адаптивная вёрстка','Moslashuvchan sahifa','Responsive layout'],vProg:['Пройдено курса','Kurs bosib o‘tildi','Course progress'],
 vRev:['Наставник проверил задание','Murabbiy topshiriqni tekshirdi','Your mentor reviewed the task'],vRevT:['Сетка отличная. Поправьте отступы на мобильном — и можно в портфолио.','To‘r a’lo. Mobil versiyadagi bo‘shliqlarni to‘g‘rilang — va portfolioga qo‘shsa bo‘ladi.','Great grid. Fix the mobile spacing and it’s ready for your portfolio.'],

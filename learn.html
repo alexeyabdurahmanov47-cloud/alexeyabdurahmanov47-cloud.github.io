@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kasbim — обучение: программирование и школьные уроки</title>
+<meta name="description" content="Поэтапные уроки программирования и школьной программы 1–11 классов с практикой и AI-помощником.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script>try{const t=localStorage.getItem("kasbim-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
+  --r-s:10px;--r-m:14px;--r-l:22px;--r-xl:30px;--r-pill:999px;
+  --font-display:'Unbounded',system-ui,sans-serif;--font-body:'Golos Text',system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --brand:#4338ff;--lime:#c6f35a;--lime-ink:#1b2400;
+  --bg:#f3f4f9;--surface:#fff;--surface-2:#eceef6;--text:#0d0f1f;--text-2:#454a5f;--text-3:#676c82;--border:#e0e3ee;
+  --primary:#4338ff;--primary-soft:#e9e8ff;--on-primary:#fff;--btn-bg:#0d0f1f;--btn-fg:#fff;
+  --code-bg:#0f1226;--code-fg:#e8eaf6;
+  --f1:#2f9e44;--f2:#1c7ed6;--f3:#e03131;--f4:#f08c00;
+  --shadow:0 1px 0 rgba(13,15,31,.04),0 14px 34px -18px rgba(13,15,31,.3);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0a0b14;--surface:#131526;--surface-2:#1a1d31;--text:#eef0fa;--text-2:#b3b7cd;--text-3:#8c91aa;--border:#262a42;
+  --primary:#7c74ff;--primary-soft:#1e1c45;--on-primary:#0a0b14;--btn-bg:#eef0fa;--btn-fg:#0a0b14;--code-bg:#070810;
+  --shadow:0 1px 0 rgba(0,0,0,.2),0 14px 34px -18px rgba(0,0,0,.8);color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:84px}
+body{background:var(--bg);color:var(--text);font:400 17px/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}a{color:inherit}
+:focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,60px)}h2{font-size:clamp(24px,3vw,36px)}h3{font-size:20px}
+.muted{color:var(--text-2)}
+.hdr{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.hdr .wrap{display:flex;align-items:center;gap:var(--s3);height:66px}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px var(--font-display);letter-spacing:-.03em;text-decoration:none;margin-right:auto}
+.logo svg{width:32px;height:32px}.hdr .btn{padding:0 16px}@media (max-width:420px){.hm{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:var(--r-pill);font-weight:600;font-size:15px;text-decoration:none;transition:background-color .2s,color .2s,transform .15s var(--ease),border-color .2s}
+.btn:active{transform:scale(.97)}
+.btn-p{background:var(--btn-bg);color:var(--btn-fg)}.btn-p:hover{background:var(--primary);color:var(--on-primary)}
+.btn-s{border:1.5px solid var(--border);background:var(--surface)}.btn-s:hover{border-color:var(--text)}
+.btn:disabled{opacity:.5;cursor:default}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--text-3);margin:var(--s5) 0 var(--s4)}
+.crumbs a{text-decoration:none;color:var(--text-2)}.crumbs a:hover{color:var(--primary)}
+main{padding-bottom:var(--s8)}
+.view{animation:in .45s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.view{animation:none}*{transition-duration:.001ms!important;animation-duration:.001ms!important}}
+
+/* старт */
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s6)}
+@media (max-width:760px){.doors{grid-template-columns:1fr}}
+.door{text-decoration:none;position:relative;overflow:hidden;text-align:left;padding:var(--s6);border-radius:var(--r-xl);min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;gap:var(--s2);color:#fff;transition:transform .3s var(--ease),box-shadow .3s}
+.door:hover{transform:translateY(-4px);box-shadow:0 28px 60px -28px rgba(13,15,31,.6)}
+.door.code{background:radial-gradient(120% 80% at 100% 0%,#6c63ff,#2a22c9 60%,#170f8a)}
+.door.school{background:radial-gradient(120% 80% at 100% 0%,#3fd08a,#0b8f63 60%,#065a3e)}
+.door b{font:600 clamp(26px,3.4vw,40px)/1.05 var(--font-display);letter-spacing:-.03em}
+.door span{opacity:.85;max-width:38ch}
+.door .big{position:absolute;right:-10px;top:-24px;font:700 140px/1 var(--font-display);opacity:.14;letter-spacing:-.06em}
+
+/* здание */
+.bwrap{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:var(--s7);align-items:end;margin-top:var(--s5)}
+@media (max-width:860px){.bwrap{grid-template-columns:1fr}}
+.building{position:relative;padding-top:70px}
+.roof{position:absolute;top:0;left:8%;right:8%;height:70px;background:var(--text);clip-path:polygon(8% 100%,50% 0,92% 100%);}
+.sign{position:absolute;top:34px;left:50%;transform:translateX(-50%);background:var(--lime);color:var(--lime-ink);font:700 12px var(--font-display);padding:5px 12px;border-radius:6px;letter-spacing:.02em;white-space:nowrap;z-index:1}
+.floor{text-decoration:none;color:inherit;position:relative;display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:var(--s4);width:100%;text-align:left;padding:var(--s4) var(--s5);background:var(--surface);border:2px solid var(--text);border-bottom-width:0;transition:background-color .25s,transform .25s var(--ease)}
+.floor:last-of-type{border-bottom-width:2px}
+.floor .num{width:64px;height:64px;border-radius:var(--r-m);display:grid;place-items:center;font:700 22px var(--font-display);color:#fff;background:var(--c)}
+.floor b{display:block;font:600 18px/1.2 var(--font-display)}
+.floor small{display:block;color:var(--text-3);font-size:14px;margin-top:2px}
+.floor .win{display:flex;gap:6px}
+.floor .win i{width:16px;height:22px;border-radius:3px;background:var(--surface-2);border:1.5px solid var(--border);transition:background-color .3s}
+.floor:hover{background:color-mix(in srgb,var(--c) 10%,var(--surface));transform:translateX(6px)}
+.floor:hover .win i{background:var(--lime);border-color:var(--lime)}
+.floor:hover .win i:nth-child(2){transition-delay:.08s}.floor:hover .win i:nth-child(3){transition-delay:.16s}
+.ground{height:18px;background:var(--text);border-radius:0 0 8px 8px;margin:0 -12px}
+.entry{display:flex;justify-content:center;background:var(--surface);border:2px solid var(--text);border-top:0;padding-top:10px}
+.entry i{width:56px;height:46px;border-radius:28px 28px 0 0;background:var(--primary)}
+.binfo h1{margin-bottom:var(--s4);font-size:clamp(28px,3.4vw,44px)}
+.binfo p{margin-bottom:var(--s3)}
+@media (max-width:560px){.floor{grid-template-columns:52px 1fr;padding:var(--s3) var(--s4)}.floor .num{width:52px;height:52px;font-size:18px}.floor .win{display:none}}
+
+/* список уроков */
+.lhead{display:flex;gap:var(--s5);align-items:center;margin-bottom:var(--s5)}
+.lhead .num{flex:none;width:72px;height:72px;border-radius:20px;display:grid;place-items:center;font:700 26px var(--font-display);color:#fff;background:var(--c)}
+.path{display:grid;gap:var(--s3);counter-reset:l}
+.litem{text-decoration:none;color:inherit;display:grid;grid-template-columns:48px 1fr auto;gap:var(--s4);align-items:center;text-align:left;width:100%;padding:var(--s4) var(--s5);border-radius:var(--r-l);background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);transition:transform .25s var(--ease),border-color .25s}
+.litem:hover{transform:translateY(-2px);border-color:var(--c,var(--primary))}
+.litem .n{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:600 16px var(--font-display);background:var(--surface-2)}
+.litem.done .n{background:var(--lime);color:var(--lime-ink)}
+.litem b{display:block;font-weight:600}
+.litem small{color:var(--text-3);font-size:14px}
+.lvl{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:var(--r-pill);background:var(--surface-2);color:var(--text-2);white-space:nowrap}
+
+/* урок */
+.lesson{display:grid;grid-template-columns:1fr 340px;gap:var(--s6);align-items:start}
+@media (max-width:960px){.lesson{grid-template-columns:1fr}}.lesson>*{min-width:0}.side{min-width:0}
+.paper{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:clamp(20px,4vw,44px);box-shadow:var(--shadow)}
+.prose h2{margin:var(--s6) 0 var(--s3)}.prose h2:first-child{margin-top:0}
+.prose h3{margin:var(--s5) 0 var(--s2)}
+.prose p{margin:var(--s3) 0;color:var(--text-2)}
+.prose ul,.prose ol{padding-left:22px;color:var(--text-2)}.prose li{margin:6px 0}
+.prose b,.prose strong{color:var(--text)}
+.prose code{font:500 .9em var(--mono);background:var(--surface-2);padding:2px 6px;border-radius:6px}
+.prose pre{position:relative;background:var(--code-bg);color:var(--code-fg);border-radius:var(--r-m);padding:var(--s4) var(--s5);overflow-x:auto;margin:var(--s4) 0;font:14px/1.6 var(--mono)}
+.prose pre code{background:none;padding:0;color:inherit;font:inherit}
+.step{display:flex;gap:var(--s3);align-items:center;font:600 13px var(--font-body);text-transform:uppercase;letter-spacing:.08em;color:var(--primary);margin-top:var(--s6)}
+.step::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--lime)}
+.tasks{display:grid;gap:var(--s4);margin-top:var(--s4)}
+.task{border:1px solid var(--border);border-radius:var(--r-l);padding:var(--s5);background:var(--bg)}
+.task .th{display:flex;justify-content:space-between;gap:var(--s3);align-items:center;margin-bottom:var(--s2)}
+.task .lv1{background:#d3f9d8;color:#1b5e20}.task .lv2{background:#fff3bf;color:#6b4e00}.task .lv3{background:#ffe3e3;color:#8a1c1c}.task .lv4{background:#e5dbff;color:#3b1f8a}
+:root[data-theme="dark"] .task .lv1{background:#12351b;color:#8ce99a}:root[data-theme="dark"] .task .lv2{background:#3a2f05;color:#ffe066}:root[data-theme="dark"] .task .lv3{background:#3f1212;color:#ffa8a8}:root[data-theme="dark"] .task .lv4{background:#261a52;color:#b197fc}
+.task textarea{width:100%;min-height:90px;margin-top:var(--s3);border:1px solid var(--border);border-radius:var(--r-m);padding:var(--s3);background:var(--surface);font:14px/1.5 var(--mono);resize:vertical}
+.task .ta{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.task .ta .btn{min-height:40px;padding:0 16px;font-size:14px}
+.fb{margin-top:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r-m);background:var(--surface);border:1px solid var(--border)}
+.fb:empty{display:none}
+.nav2{display:flex;justify-content:space-between;gap:var(--s3);margin-top:var(--s6);flex-wrap:wrap}
+.side{position:sticky;top:86px;display:grid;gap:var(--s4)}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-l);padding:var(--s5)}
+.box h3{margin-bottom:var(--s2);font-size:17px}
+.prog{height:8px;border-radius:8px;background:var(--surface-2);overflow:hidden;margin-top:var(--s3)}
+.prog i{display:block;height:100%;background:var(--primary);border-radius:8px;transition:width .6s var(--ease)}
+
+/* AI-панель урока */
+.ai{display:flex;flex-direction:column;height:460px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-l);overflow:hidden}
+.ai .t{display:flex;align-items:center;gap:10px;padding:var(--s3) var(--s4);border-bottom:1px solid var(--border);font-weight:600;font-size:15px}
+.ai .t i{width:28px;height:28px;border-radius:8px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-style:normal}
+.ai .log{flex:1;overflow-y:auto;padding:var(--s4);display:flex;flex-direction:column;gap:var(--s2);background:var(--bg)}
+.msg{max-width:92%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.msg.a{align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:5px}
+.msg.u{align-self:flex-end;background:var(--primary);color:var(--on-primary);border-bottom-right-radius:5px}
+.msg pre{background:var(--code-bg);color:var(--code-fg);padding:10px;border-radius:10px;overflow-x:auto;font:13px/1.5 var(--mono);margin:6px 0}
+.msg p+p{margin-top:6px}.msg ul,.msg ol{padding-left:18px}
+.ai form{display:flex;gap:var(--s2);padding:var(--s3);border-top:1px solid var(--border)}
+.ai textarea{flex:1;resize:none;border:1px solid var(--border);border-radius:var(--r-m);padding:10px 12px;min-height:44px;max-height:120px;background:var(--bg);font-size:15px}
+.ai button[type=submit]{width:44px;height:44px;border-radius:50%;background:var(--btn-bg);color:var(--btn-fg);display:grid;place-items:center;flex:none;align-self:end}
+.typing{display:inline-flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--text-3);animation:bl 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.skel{display:grid;gap:12px}.skel i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--surface-2),var(--border),var(--surface-2));background-size:200% 100%;animation:sh 1.4s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* школа */
+.grades{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s3);margin-top:var(--s5)}
+.grade{text-decoration:none;color:inherit;aspect-ratio:1/1;border-radius:var(--r-l);background:var(--surface);border:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;padding:var(--s4);text-align:left;transition:transform .25s var(--ease),border-color .25s,background-color .25s}
+.grade:hover{transform:translateY(-4px);border-color:var(--primary)}
+.grade b{font:700 clamp(40px,5vw,56px)/1 var(--font-display);letter-spacing:-.05em;color:var(--primary)}
+.grade small{color:var(--text-3);font-size:14px}
+.subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--s3);margin-top:var(--s5)}
+.subj{text-decoration:none;color:inherit;display:flex;gap:var(--s3);align-items:center;padding:var(--s4);border-radius:var(--r-l);background:var(--surface);border:1px solid var(--border);text-align:left;transition:transform .25s var(--ease),border-color .25s}
+.subj:hover{transform:translateY(-2px);border-color:var(--primary)}
+.subj .ic{flex:none;width:48px;height:48px;border-radius:var(--r-m);display:grid;place-items:center;font-size:22px;background:var(--surface-2)}
+.subj b{font-weight:600}
+.err{padding:var(--s4);border-radius:var(--r-m);background:#fff1eb;color:#9a3412;border:1px solid #fdc9b4}
+:root[data-theme="dark"] .err{background:#2a1610;color:#ffb08f;border-color:#5a2a1a}
+</style>
+</head>
+<body>
+<header class="hdr"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#4338ff"/><path d="M9 12.5c4-1.7 7.6-1.4 11 1v15c-3.4-2.4-7-2.7-11-1z" fill="#fff"/><path d="M31 12.5c-4-1.7-7.6-1.4-11 1v15c3.4-2.4 7-2.7 11-1z" fill="#c6f35a"/></svg>Kasbim</a>
+  <a class="btn btn-s" href="#/code">💻<span class="hm"> Код</span></a>
+  <a class="btn btn-s" href="#/school">📚<span class="hm"> Школа</span></a>
+</div></header>
+<main class="wrap" id="app"></main>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AI_URL='https://start-up-upbq.onrender.com/chat';
+const LANG=(()=>{try{return localStorage.getItem('kasbim-lang')||'ru'}catch(e){return 'ru'}})();
+const LANG_RULE=LANG==='uz'?'Отвечай на узбекском языке (латиница).':LANG==='en'?'Отвечай на английском языке.':'Отвечай на русском языке.';
+
+/* ===== Markdown (заголовки, код, списки, жирный) ===== */
+function md(src){
+  const out=[];let list=null,code=null;
+  const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  const close=()=>{if(list){out.push(`</${list}>`);list=null}};
+  for(const raw of String(src).split('\n')){
+    if(code!==null){if(/^\s*```/.test(raw)){out.push('<pre><code>'+esc(code.replace(/\n$/,''))+'</code></pre>');code=null}else code+=raw+'\n';continue}
+    if(/^\s*```/.test(raw)){close();code='';continue}
+    const line=raw.trim();
+    let m;
+    if(m=line.match(/^(#{1,4})\s+(.*)/)){close();const lv=m[1].length<=2?'h2':'h3';out.push(`<${lv}>${inl(m[2])}</${lv}>`);continue}
+    if(m=line.match(/^[-•*]\s+(.*)/)){if(list!=='ul'){close();out.push('<ul>');list='ul'}out.push('<li>'+inl(m[1])+'</li>');continue}
+    if(m=line.match(/^\d+[.)]\s+(.*)/)){if(list!=='ol'){close();out.push('<ol>');list='ol'}out.push('<li>'+inl(m[1])+'</li>');continue}
+    close();if(line)out.push('<p>'+inl(line)+'</p>');
+  }
+  if(code!==null)out.push('<pre><code>'+esc(code)+'</code></pre>');close();return out.join('');
+}
+
+/* ===== Запрос к AI (тот же сервер, что и на главной) ===== */
+async function askAI(messages,onText){
+  const call=()=>fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages})});
+  let r=await call();if(r.status>=500)r=await call();
+  if(r.status===429)throw new Error('rate');
+  if(!r.ok||!r.body)throw new Error('http');
+  const rd=r.body.getReader(),dec=new TextDecoder();let x='';
+  for(;;){const{done,value}=await rd.read();if(done)break;x+=dec.decode(value,{stream:true});if(/\[\[error:/.test(x))throw new Error('upstream');onText&&onText(x)}
+  if(!x.trim())throw new Error('empty');return x.trim();
+}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ===== ПРОГРАММИРОВАНИЕ: здание из 4 этажей ===== */
+const FLOORS=[
+{id:'vscode',n:1,c:'var(--f1)',name:'Программирование в VS Code',sub:'Редактор, терминал, первые программы',lessons:[
+ {t:'Установка VS Code и первый проект',lv:'Лёгкий',body:`## Что такое VS Code
+**Visual Studio Code** — бесплатный редактор кода от Microsoft. В нём пишут на Python, JavaScript, C++ и десятках других языков.
+
+## Шаг 1. Установка
+1. Откройте сайт code.visualstudio.com и скачайте версию для своей системы.
+2. Запустите установщик и отметьте «Добавить в PATH» и «Открыть с помощью Code».
+3. Запустите VS Code.
+
+## Шаг 2. Папка проекта
+Программист всегда работает в **папке проекта**. Создайте на рабочем столе папку \`my-first-project\` и откройте её: **File → Open Folder**.
+
+## Шаг 3. Первый файл
+Нажмите **New File**, назовите \`hello.html\` и вставьте:
+\`\`\`html
+<!DOCTYPE html>
+<html>
+  <body>
+    <h1>Привет, мир!</h1>
+    <p>Моя первая страница.</p>
+  </body>
+</html>
+\`\`\`
+Сохраните (**Ctrl+S**) и откройте файл в браузере двойным щелчком.`,tasks:[
+  ['Лёгкое','Создайте папку проекта и файл hello.html с заголовком «Меня зовут …» и вашим именем.'],
+  ['Среднее','Добавьте на страницу список из 3 любимых фильмов (тег ul и li) и картинку (тег img).'],
+  ['Сложное','Сделайте 2 страницы — index.html и about.html — и ссылки между ними (тег a).']]},
+ {t:'Горячие клавиши и расширения',lv:'Лёгкий',body:`## Почему важны горячие клавиши
+Профессионалы почти не трогают мышь — так работа идёт в 2–3 раза быстрее.
+
+## Главные сочетания
+- **Ctrl+P** — быстро открыть любой файл
+- **Ctrl+Shift+P** — палитра команд (все функции редактора)
+- **Ctrl+/** — закомментировать строку
+- **Alt+↑ / Alt+↓** — переместить строку
+- **Ctrl+D** — выделить следующее такое же слово (мультикурсор)
+- **Ctrl+\`** — открыть терминал
+
+## Расширения
+Слева нажмите на значок кубиков (**Extensions**) и установите:
+1. **Python** — подсветка и запуск Python
+2. **Prettier** — автоматическое форматирование кода
+3. **Live Server** — страница сама обновляется при сохранении
+4. **Russian Language Pack** — если удобнее интерфейс на русском`,tasks:[
+  ['Лёгкое','Установите Prettier и Live Server. Откройте hello.html через Live Server (правый клик → Open with Live Server).'],
+  ['Среднее','Напишите 5 строк текста и с помощью Ctrl+D замените одно слово сразу во всех местах.'],
+  ['Сложное','Через Ctrl+Shift+P включите «Format On Save» и проверьте, что код форматируется при сохранении.']]},
+ {t:'Терминал: команды, которые нужны каждый день',lv:'Средний',body:`## Что такое терминал
+Терминал — окно, где вы даёте компьютеру команды текстом. Откройте его: **Ctrl+\`**.
+
+## Основные команды
+\`\`\`bash
+pwd            # где я нахожусь
+ls             # что лежит в папке (в Windows: dir)
+cd src         # зайти в папку src
+cd ..          # выйти на уровень выше
+mkdir images   # создать папку
+\`\`\`
+
+## Практический пример
+\`\`\`bash
+mkdir site
+cd site
+mkdir css js images
+ls
+\`\`\`
+Вы только что создали структуру сайта без единого клика мышью.`,tasks:[
+  ['Лёгкое','В терминале VS Code узнайте, в какой папке вы находитесь, и выведите её содержимое.'],
+  ['Среднее','Создайте командами папку shop с подпапками css, js и img.'],
+  ['Сложное','Создайте в терминале файл (Windows: type nul > a.txt, Mac/Linux: touch a.txt), а потом удалите его командой.']]},
+ {t:'Git: сохраняем историю проекта',lv:'Средний',body:`## Зачем нужен Git
+Git — «машина времени» для кода. Он запоминает каждую версию, и вы всегда можете вернуться назад.
+
+## Шаг 1. Начать
+\`\`\`bash
+git init
+git add .
+git commit -m "Первая версия"
+\`\`\`
+
+## Шаг 2. Посмотреть историю
+\`\`\`bash
+git log --oneline
+\`\`\`
+
+## Шаг 3. GitHub
+Создайте репозиторий на github.com и отправьте код:
+\`\`\`bash
+git remote add origin https://github.com/ВАШ_НИК/my-first-project.git
+git push -u origin main
+\`\`\`
+В VS Code всё это есть и кнопками: вкладка **Source Control** слева.`,tasks:[
+  ['Лёгкое','Сделайте git init и первый коммит в своём проекте.'],
+  ['Среднее','Измените файл, сделайте второй коммит и посмотрите историю git log.'],
+  ['Сложное','Загрузите проект на GitHub и включите GitHub Pages — получите свой сайт по ссылке.']]},
+ {t:'Отладка: как находить ошибки',lv:'Сложный',body:`## Ошибки — это нормально
+Даже опытные программисты ошибаются каждый день. Главное — уметь быстро найти причину.
+
+## Приём 1. Читать сообщение об ошибке
+Ошибка почти всегда говорит **что** и **где** сломалось: файл и номер строки.
+
+## Приём 2. console.log / print
+Выводите значения переменных, чтобы увидеть, что реально происходит.
+
+## Приём 3. Точки останова (breakpoints)
+Нажмите слева от номера строки — появится красная точка. Запустите отладку **F5**: программа остановится на этой строке, и вы увидите все переменные.
+
+\`\`\`python
+total = 0
+for price in [100, 200, "300"]:
+    total = total + price   # ← здесь ошибка: строка "300"
+print(total)
+\`\`\``,tasks:[
+  ['Лёгкое','Запустите пример выше и найдите строку, где возникает ошибка.'],
+  ['Среднее','Исправьте программу, чтобы она печатала 600.'],
+  ['Сложное','Поставьте breakpoint внутри цикла и посмотрите, как меняется total на каждом шаге.']]}
+]},
+{id:'python',n:2,c:'var(--f2)',name:'Python',sub:'От переменных до своих проектов',lessons:[
+ {t:'Первая программа и переменные',lv:'Лёгкий',body:`## Установка
+Скачайте Python с python.org (отметьте **Add to PATH**). В VS Code установите расширение **Python**.
+
+## Первая программа
+Создайте файл \`main.py\`:
+\`\`\`python
+print("Привет, мир!")
+\`\`\`
+Запустите кнопкой ▶ справа вверху.
+
+## Переменные
+Переменная — «коробка» с именем, где хранится значение.
+\`\`\`python
+name = "Алишер"
+age = 15
+print("Меня зовут", name, "мне", age, "лет")
+\`\`\`
+
+## Ввод с клавиатуры
+\`\`\`python
+name = input("Как тебя зовут? ")
+print("Привет,", name)
+\`\`\``,tasks:[
+  ['Лёгкое','Напишите программу, которая выводит ваше имя, город и любимый предмет.'],
+  ['Среднее','Спросите у пользователя год рождения и выведите, сколько ему лет в 2026 году (int(input())).'],
+  ['Сложное','Калькулятор: спросите два числа и выведите их сумму, разность, произведение и частное.']]},
+ {t:'Условия if / elif / else',lv:'Лёгкий',body:`## Программа принимает решения
+\`\`\`python
+age = int(input("Возраст: "))
+if age >= 18:
+    print("Вы взрослый")
+elif age >= 14:
+    print("Вы подросток")
+else:
+    print("Вы ребёнок")
+\`\`\`
+
+## Важно
+- После условия ставится **двоеточие**.
+- Код внутри условия сдвигается на **4 пробела**.
+- Сравнения: \`==\` равно, \`!=\` не равно, \`>\`, \`<\`, \`>=\`, \`<=\`.
+- Несколько условий: \`and\` (и), \`or\` (или).`,tasks:[
+  ['Лёгкое','Спросите число и скажите, чётное оно или нет (подсказка: число % 2 == 0).'],
+  ['Среднее','Оценка по баллам: 90+ — «5», 70–89 — «4», 50–69 — «3», иначе «2».'],
+  ['Сложное','Проверка пароля: не короче 8 символов, есть цифра и есть заглавная буква. Выведите, чего не хватает.']]},
+ {t:'Циклы for и while',lv:'Средний',body:`## for — повторить N раз
+\`\`\`python
+for i in range(1, 6):
+    print("Шаг", i)
+\`\`\`
+
+## while — пока условие верно
+\`\`\`python
+balance = 100000
+month = 0
+while balance < 200000:
+    balance = balance * 1.05
+    month += 1
+print("Через", month, "месяцев сумма удвоится")
+\`\`\`
+
+## break и continue
+- \`break\` — выйти из цикла
+- \`continue\` — перейти к следующему шагу`,tasks:[
+  ['Лёгкое','Выведите таблицу умножения на 7 (7 × 1 = 7 … 7 × 10 = 70).'],
+  ['Среднее','Угадай число: компьютер загадывает число 1–100 (import random), пользователь угадывает с подсказками «больше/меньше».'],
+  ['Сложное','Найдите все простые числа от 2 до 100.']]},
+ {t:'Списки и словари',lv:'Средний',body:`## Список — упорядоченный набор
+\`\`\`python
+fruits = ["яблоко", "банан", "дыня"]
+fruits.append("гранат")
+print(fruits[0], len(fruits))
+\`\`\`
+
+## Словарь — пары «ключ: значение»
+\`\`\`python
+student = {"name": "Мадина", "grade": 9, "score": 87}
+print(student["name"])
+student["score"] = 92
+\`\`\`
+
+## Перебор
+\`\`\`python
+for key, value in student.items():
+    print(key, "→", value)
+\`\`\``,tasks:[
+  ['Лёгкое','Создайте список из 5 оценок и выведите среднюю (sum и len).'],
+  ['Среднее','Словарь «товар → цена» из 5 товаров. Выведите самый дорогой товар.'],
+  ['Сложное','Посчитайте, сколько раз каждое слово встречается в предложении, введённом пользователем.']]},
+ {t:'Функции',lv:'Средний',body:`## Зачем функции
+Функция — именованный кусок кода, который можно вызывать много раз.
+\`\`\`python
+def greet(name):
+    return "Привет, " + name + "!"
+
+print(greet("Тимур"))
+\`\`\`
+
+## Параметры по умолчанию
+\`\`\`python
+def price_with_tax(price, tax=0.12):
+    return price * (1 + tax)
+\`\`\``,tasks:[
+  ['Лёгкое','Функция square(n) возвращает квадрат числа.'],
+  ['Среднее','Функция is_palindrome(word) — читается ли слово одинаково с обеих сторон.'],
+  ['Сложное','Функция, которая переводит сумму в сумах в доллары и евро по курсам из словаря.']]},
+ {t:'Проект: Telegram-бот',lv:'Сложный',body:`## Что сделаем
+Бот, который отвечает на команды /start и /help и повторяет сообщения.
+
+## Шаг 1. Токен
+Напишите @BotFather в Telegram → /newbot → получите токен. **Никому его не показывайте.**
+
+## Шаг 2. Библиотека
+\`\`\`bash
+pip install pyTelegramBotAPI
+\`\`\`
+
+## Шаг 3. Код
+\`\`\`python
+import os, telebot
+bot = telebot.TeleBot(os.environ["BOT_TOKEN"])
+
+@bot.message_handler(commands=["start"])
+def start(m):
+    bot.reply_to(m, "Привет! Я учебный бот.")
+
+@bot.message_handler(func=lambda m: True)
+def echo(m):
+    bot.reply_to(m, "Ты написал: " + m.text)
+
+bot.infinity_polling()
+\`\`\`
+Токен передаём через переменную окружения, а не пишем в коде.`,tasks:[
+  ['Среднее','Запустите бота и проверьте команды /start и эхо-ответ.'],
+  ['Сложное','Добавьте команду /quiz, которая задаёт вопрос и проверяет ответ.'],
+  ['Эксперт','Сохраняйте счёт каждого пользователя в словаре и добавьте команду /score.']]}
+]},
+{id:'hacking',n:3,c:'var(--f3)',name:'Этичный хакинг',sub:'Кибербезопасность: как защищаться и думать как атакующий',lessons:[
+ {t:'Что такое этичный хакинг и закон',lv:'Лёгкий',body:`## Белые и чёрные шляпы
+**Этичный хакер** (white hat) ищет уязвимости **с разрешения владельца**, чтобы их закрыть. Компании платят за это: программы bug bounty.
+
+## Главное правило
+Проверять можно **только свои системы** или те, на которые есть **письменное разрешение**. Взлом чужих аккаунтов, сайтов и сетей — уголовное преступление в Узбекистане и во всех странах.
+
+## Где тренироваться законно
+- **TryHackMe** и **Hack The Box** — учебные лаборатории
+- **OverTheWire (Bandit)** — задания в терминале
+- **PortSwigger Web Security Academy** — бесплатный курс по безопасности сайтов
+- Соревнования **CTF** (Capture The Flag)`,tasks:[
+  ['Лёгкое','Зарегистрируйтесь на TryHackMe или OverTheWire и пройдите первое задание.'],
+  ['Среднее','Объясните своими словами разницу между white hat, grey hat и black hat.'],
+  ['Сложное','Найдите на сайте любой крупной компании страницу bug bounty или security.txt и опишите их правила.']]},
+ {t:'Пароли и двухфакторная защита',lv:'Лёгкий',body:`## Как взламывают пароли
+- **Перебор** коротких паролей
+- **Утечки**: один пароль на всех сайтах → утёк один — открыты все
+- **Фишинг**: поддельная страница входа
+
+## Как защититься
+1. Длинные пароли-фразы: \`зелёный-чайник-летит-в-Самарканд\`
+2. Разные пароли везде — используйте **менеджер паролей**
+3. Включите **2FA** (код из приложения) в Telegram, Google, Instagram
+
+## Насколько это важно
+Пароль из 6 цифр перебирается за секунды, фраза из 4 слов — за тысячи лет.`,tasks:[
+  ['Лёгкое','Включите двухфакторную защиту в Telegram (Настройки → Конфиденциальность → Облачный пароль).'],
+  ['Среднее','Напишите на Python функцию, которая оценивает силу пароля: длина, цифры, буквы разного регистра, символы.'],
+  ['Сложное','Проверьте свою почту на haveibeenpwned.com и составьте план, какие пароли сменить.']]},
+ {t:'Фишинг и социальная инженерия',lv:'Средний',body:`## Самая частая атака — на человека
+Злоумышленнику проще обмануть человека, чем взломать систему.
+
+## Признаки фишинга
+- Срочность: «аккаунт заблокируют через 1 час!»
+- Адрес сайта похож, но отличается: \`paymee.uz\` вместо \`payme.uz\`
+- Просят код из SMS или данные карты
+- Неожиданный выигрыш или подарок
+
+## Правило
+Никому не сообщайте коды из SMS — **даже «сотруднику банка»**.`,tasks:[
+  ['Лёгкое','Найдите 4 признака фишинга в сообщении: «Срочно! Ваша карта заблокирована, перейдите по ссылке humo-bank.top и введите код из SMS».'],
+  ['Среднее','Составьте памятку из 5 правил для родителей о мошенниках в Telegram.'],
+  ['Сложное','Объясните, как проверить настоящий адрес ссылки, не нажимая на неё.']]},
+ {t:'Сети: IP, порты и как устроен интернет',lv:'Средний',body:`## IP-адрес
+Адрес устройства в сети, например \`192.168.1.10\`.
+
+## Порт
+«Дверь» в устройстве для конкретной службы: 80 — HTTP, 443 — HTTPS, 22 — SSH.
+
+## DNS
+Переводит имя сайта (\`google.com\`) в IP-адрес.
+
+## Полезные команды (на своём компьютере)
+\`\`\`bash
+ping google.com        # доступен ли сервер
+nslookup google.com    # узнать IP сайта
+ipconfig   # (Windows) / ifconfig (Mac, Linux) — свой IP
+\`\`\``,tasks:[
+  ['Лёгкое','Выполните ping и nslookup для любого сайта и запишите его IP.'],
+  ['Среднее','Объясните, зачем нужен HTTPS и чем он отличается от HTTP.'],
+  ['Сложное','Пройдите уровни 0–5 в OverTheWire Bandit (подключение по SSH).']]},
+ {t:'Безопасность сайтов: SQL-инъекции и XSS',lv:'Сложный',body:`## Почему сайты уязвимы
+Если сайт вставляет то, что ввёл пользователь, прямо в код или запрос к базе — злоумышленник может «подсунуть» свой код.
+
+## SQL-инъекция (плохой код)
+\`\`\`python
+query = "SELECT * FROM users WHERE name = '" + name + "'"
+\`\`\`
+## Правильно: параметризованный запрос
+\`\`\`python
+cur.execute("SELECT * FROM users WHERE name = ?", (name,))
+\`\`\`
+
+## XSS
+Если сайт показывает введённый текст без экранирования, в нём может выполниться чужой JavaScript. Защита — **экранировать** вывод.
+
+Тренируйтесь только в лабораториях **PortSwigger Academy**.`,tasks:[
+  ['Среднее','Объясните, почему параметризованный запрос защищает от SQL-инъекции.'],
+  ['Сложное','Пройдите первую лабораторию по SQL injection в PortSwigger Web Security Academy.'],
+  ['Эксперт','Напишите на Python функцию, которая экранирует символы < > & " в тексте перед выводом на страницу.']]}
+]},
+{id:'robotics',n:4,c:'var(--f4)',name:'Робототехника',sub:'Arduino, датчики, моторы и свой робот',lessons:[
+ {t:'Что такое Arduino и первый скетч',lv:'Лёгкий',body:`## Arduino
+Маленькая плата-компьютер, которая управляет светодиодами, моторами и датчиками. Программы для неё называются **скетчи**.
+
+## Без платы? Не проблема
+Есть бесплатный онлайн-симулятор **Wokwi** (wokwi.com) — собирайте схемы прямо в браузере.
+
+## Мигаем светодиодом
+\`\`\`cpp
+void setup() {
+  pinMode(13, OUTPUT);
+}
+void loop() {
+  digitalWrite(13, HIGH);
+  delay(500);
+  digitalWrite(13, LOW);
+  delay(500);
+}
+\`\`\`
+\`setup()\` выполняется один раз, \`loop()\` — бесконечно.`,tasks:[
+  ['Лёгкое','В Wokwi запустите мигание светодиода.'],
+  ['Среднее','Сделайте «азбуку Морзе»: светодиод мигает SOS (3 коротких, 3 длинных, 3 коротких).'],
+  ['Сложное','Светофор из 3 светодиодов с правильными интервалами.']]},
+ {t:'Кнопки и датчики',lv:'Средний',body:`## Цифровой вход — кнопка
+\`\`\`cpp
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+void loop() {
+  bool pressed = digitalRead(2) == LOW;
+  digitalWrite(13, pressed ? HIGH : LOW);
+}
+\`\`\`
+
+## Аналоговый вход — датчик света
+\`\`\`cpp
+int light = analogRead(A0);   // 0…1023
+Serial.println(light);
+\`\`\`
+Откройте **Serial Monitor**, чтобы видеть значения.`,tasks:[
+  ['Лёгкое','Светодиод горит, пока нажата кнопка.'],
+  ['Среднее','Ночник: светодиод включается, когда становится темно (датчик освещённости).'],
+  ['Сложное','Счётчик нажатий кнопки с выводом в Serial Monitor и защитой от дребезга.']]},
+ {t:'Моторы и сервоприводы',lv:'Средний',body:`## Сервопривод
+Поворачивается на заданный угол 0–180°.
+\`\`\`cpp
+#include <Servo.h>
+Servo s;
+void setup() { s.attach(9); }
+void loop() {
+  for (int a = 0; a <= 180; a += 5) { s.write(a); delay(30); }
+  for (int a = 180; a >= 0; a -= 5) { s.write(a); delay(30); }
+}
+\`\`\`
+
+## Моторы колёс
+Для колёс нужен **драйвер мотора** (например, L298N) — плата Arduino не выдержит ток мотора напрямую.`,tasks:[
+  ['Лёгкое','Сервопривод плавно поворачивается туда и обратно.'],
+  ['Среднее','Угол сервопривода управляется потенциометром.'],
+  ['Сложное','Шлагбаум: при нажатии кнопки открывается на 3 секунды и закрывается.']]},
+ {t:'Ультразвуковой датчик расстояния',lv:'Сложный',body:`## HC-SR04
+Измеряет расстояние звуком, как летучая мышь.
+\`\`\`cpp
+const int trig = 9, echo = 10;
+void setup() {
+  pinMode(trig, OUTPUT); pinMode(echo, INPUT);
+  Serial.begin(9600);
+}
+void loop() {
+  digitalWrite(trig, LOW); delayMicroseconds(2);
+  digitalWrite(trig, HIGH); delayMicroseconds(10);
+  digitalWrite(trig, LOW);
+  long t = pulseIn(echo, HIGH);
+  float cm = t * 0.034 / 2;
+  Serial.println(cm);
+  delay(200);
+}
+\`\`\``,tasks:[
+  ['Среднее','Выведите расстояние в Serial Monitor.'],
+  ['Сложное','Парктроник: пищалка пищит чаще, чем ближе препятствие.'],
+  ['Эксперт','Робот-машинка останавливается и поворачивает, если впереди меньше 20 см.']]},
+ {t:'Проект: робот, объезжающий препятствия',lv:'Эксперт',body:`## Что понадобится
+- Arduino Uno, драйвер L298N, 2 мотора с колёсами
+- Датчик HC-SR04, батарейный отсек 6–9 В, шасси
+
+## Алгоритм
+1. Едем вперёд
+2. Каждые 100 мс измеряем расстояние
+3. Если меньше 20 см — стоп, назад 0,3 с, поворот
+4. Повторяем
+
+\`\`\`cpp
+void loop() {
+  float d = distanceCm();
+  if (d < 20) { stopMotors(); back(300); turnRight(400); }
+  else forward();
+  delay(100);
+}
+\`\`\`
+Функции distanceCm, forward, back, turnRight напишите сами по прошлым урокам.`,tasks:[
+  ['Сложное','Напишите функции forward, back, stopMotors для драйвера L298N.'],
+  ['Эксперт','Соберите робота (или схему в Wokwi) и заставьте его объезжать препятствия.'],
+  ['Эксперт','Добавьте второй датчик сбоку, чтобы робот выбирал, куда поворачивать.']]}
+]}
+];
+
+/* ===== ШКОЛА 1–11 ===== */
+const SUBJ={
+ math:['Математика','🧮'],alg:['Алгебра','📐'],geom:['Геометрия','📏'],rus:['Русский язык','📝'],uzb:['Узбекский язык','🇺🇿'],read:['Чтение','📖'],lit:['Литература','📚'],
+ eng:['Английский язык','🇬🇧'],world:['Окружающий мир','🌍'],hist:['История','🏛️'],geo:['География','🗺️'],bio:['Биология','🌱'],phys:['Физика','⚛️'],chem:['Химия','🧪'],it:['Информатика','💻'],law:['Основы права','⚖️']};
+const GRADE_SUBJ=g=>g<=4?['math','rus','uzb','read','eng','world']:g<=6?['math','rus','uzb','lit','eng','hist','geo','bio','it']:g<=9?['alg','geom','rus','uzb','lit','eng','hist','geo','bio','phys','chem','it'].concat(g>=8?['law']:[]):['alg','geom','rus','uzb','lit','eng','hist','geo','bio','phys','chem','it','law'];
+
+/* ===== Роутер ===== */
+const app=$('app');
+function crumbs(list){return '<nav class="crumbs" aria-label="Путь">'+list.map((c,i)=>i<list.length-1?`<a href="${c[1]}">${esc(c[0])}</a><span aria-hidden="true">›</span>`:`<span aria-current="page">${esc(c[0])}</span>`).join('')+'</nav>'}
+function route(){
+  const p=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
+  scrollTo(0,0);
+  if(p[0]==='code'&&p[1]&&p[2]!==undefined)return codeLesson(p[1],+p[2]);
+  if(p[0]==='code'&&p[1])return floorView(p[1]);
+  if(p[0]==='code')return building();
+  if(p[0]==='school'&&p[3]!==undefined)return schoolLesson(+p[1],p[2],+p[3]);
+  if(p[0]==='school'&&p[2])return topics(+p[1],p[2]);
+  if(p[0]==='school'&&p[1])return subjects(+p[1]);
+  if(p[0]==='school')return grades();
+  home();
+}
+addEventListener('hashchange',route);
+const done=store.get('kasbim-done',{});
+const markDone=k=>{done[k]=1;store.set('kasbim-done',done)};
+
+function home(){
+  document.title='Kasbim — обучение';
+  app.innerHTML=`<div class="view">${crumbs([['Главная','index.html'],['Обучение','#/']])}
+  <h1>Чему учимся сегодня?</h1>
+  <p class="muted" style="margin-top:12px;max-width:60ch">Поэтапные уроки: теория, примеры и практика от лёгкой к сложной. Если что-то непонятно — в каждом уроке есть AI-помощник.</p>
+  <div class="doors">
+    <a class="door code" href="#/code"><span class="big" aria-hidden="true">&lt;/&gt;</span><b>Программирование</b><span>Здание из 4 этажей: VS Code, Python, этичный хакинг, робототехника</span></a>
+    <a class="door school" href="#/school"><span class="big" aria-hidden="true">1–11</span><b>Школьные уроки</b><span>Все предметы с 1 по 11 класс: объяснения по шагам и задачи по уровням</span></a>
+  </div></div>`;
+}
+function building(){
+  document.title='Программирование — Kasbim';
+  app.innerHTML=`<div class="view">${crumbs([['Обучение','#/'],['Программирование','#/code']])}
+  <div class="bwrap">
+    <div class="building" role="list" aria-label="Этажи">
+      <div class="roof" aria-hidden="true"></div><span class="sign" aria-hidden="true">KASBIM CODE</span>
+      ${[...FLOORS].reverse().map(f=>{const d=f.lessons.filter((_,i)=>done[f.id+i]).length;return `<a class="floor" role="listitem" href="#/code/${f.id}" style="--c:${f.c}"><span class="num">${f.n}</span><span><b>${f.n} этаж · ${esc(f.name)}</b><small>${esc(f.sub)} · ${d}/${f.lessons.length} уроков</small></span><span class="win" aria-hidden="true"><i></i><i></i><i></i></span></a>`}).join('')}
+      <div class="entry" aria-hidden="true"><i></i></div><div class="ground" aria-hidden="true"></div>
+    </div>
+    <div class="binfo"><h1>Здание программирования</h1>
+      <p class="muted">Поднимайтесь с первого этажа на четвёртый. На каждом этаже — уроки по шагам и практика: лёгкая, средняя, сложная. Когда готовы к большему, AI придумает задачу сложнее.</p>
+      <p class="muted">Нажмите на этаж, чтобы войти.</p></div>
+  </div></div>`;
+}
+function floorView(id){
+  const f=FLOORS.find(x=>x.id===id);if(!f)return building();
+  document.title=f.name+' — Kasbim';
+  app.innerHTML=`<div class="view" style="--c:${f.c}">${crumbs([['Обучение','#/'],['Программирование','#/code'],[f.n+' этаж','#/code/'+f.id]])}
+  <div class="lhead"><span class="num">${f.n}</span><div><h1>${esc(f.name)}</h1><p class="muted">${esc(f.sub)}</p></div></div>
+  <div class="path">${f.lessons.map((l,i)=>`<a class="litem ${done[f.id+i]?'done':''}" href="#/code/${f.id}/${i}"><span class="n">${done[f.id+i]?'✓':i+1}</span><span><b>${esc(l.t)}</b><small>${l.tasks.length} задания на практику</small></span><span class="lvl">${l.lv}</span></a>`).join('')}</div></div>`;
+}
+const LVL_CLASS={'Лёгкое':'lv1','Среднее':'lv2','Сложное':'lv3','Эксперт':'lv4'};
+function codeLesson(id,i){
+  const f=FLOORS.find(x=>x.id===id),l=f&&f.lessons[i];if(!l)return floorView(id);
+  document.title=l.t+' — Kasbim';
+  const ctx=`Урок «${l.t}» (раздел «${f.name}»). Конспект урока:\n${l.body.slice(0,2500)}`;
+  app.innerHTML=`<div class="view" style="--c:${f.c}">${crumbs([['Программирование','#/code'],[f.n+' этаж · '+f.name,'#/code/'+f.id],['Урок '+(i+1),'']])}
+  <div class="lesson"><article class="paper prose">
+    <span class="lvl">Урок ${i+1} из ${f.lessons.length} · ${l.lv}</span>
+    <h1 style="margin:14px 0 8px">${esc(l.t)}</h1>
+    ${md(l.body)}
+    <div class="step">Практика</div>
+    <div class="tasks" id="tasks">${l.tasks.map((t,k)=>taskHTML(t[0],t[1],k)).join('')}</div>
+    <div class="ta" style="margin-top:16px"><button class="btn btn-s" id="harder" type="button">Дай задачу сложнее ✦</button></div>
+    <div class="nav2">${i>0?`<a class="btn btn-s" href="#/code/${f.id}/${i-1}">← Назад</a>`:'<span></span>'}
+      <button class="btn btn-p" id="fin" type="button">${done[f.id+i]?'Урок пройден ✓':'Я прошёл урок'}</button>
+      ${i<f.lessons.length-1?`<a class="btn btn-s" href="#/code/${f.id}/${i+1}">Дальше →</a>`:`<a class="btn btn-s" href="#/code">К зданию →</a>`}</div>
+  </article>
+  <aside class="side"><div class="box"><h3>Прогресс этажа</h3><p class="muted" style="font-size:14px">${f.lessons.filter((_,k)=>done[f.id+k]).length} из ${f.lessons.length} уроков</p><div class="prog"><i style="width:${f.lessons.filter((_,k)=>done[f.id+k]).length/f.lessons.length*100}%"></i></div></div>${aiPanel()}</aside></div></div>`;
+  wireTasks(ctx);wireAI(ctx);
+  $('fin').onclick=()=>{markDone(f.id+i);$('fin').textContent='Урок пройден ✓'};
+  let level=l.tasks.length;
+  $('harder').onclick=()=>moreTask(ctx,++level);
+}
+function taskHTML(lv,text,k){return `<div class="task" data-task="${esc(text)}"><div class="th"><b>Задание ${k+1}</b><span class="lvl ${LVL_CLASS[lv]||'lv4'}">${esc(lv)}</span></div><div>${md(text)}</div>
+  <label class="sr" for="ans${k}">Ваше решение</label><textarea id="ans${k}" placeholder="Вставьте сюда своё решение или код…"></textarea>
+  <div class="ta"><button class="btn btn-p chk" type="button">Проверить с AI</button><button class="btn btn-s hint" type="button">Подсказка</button></div><div class="fb" aria-live="polite"></div></div>`}
+function wireTasks(ctx){
+  document.querySelectorAll('.task:not([data-w])').forEach(el=>{el.dataset.w=1;
+    const fb=el.querySelector('.fb'),task=el.dataset.task;
+    const run=async(prompt,btn)=>{btn.disabled=true;fb.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+      try{await askAI([{role:'user',content:prompt}],x=>fb.innerHTML=md(x))}catch(e){fb.innerHTML='<div class="err">Не удалось получить ответ. Попробуйте через минуту.</div>'}btn.disabled=false};
+    el.querySelector('.chk').onclick=e=>{const a=el.querySelector('textarea').value.trim();if(!a){fb.innerHTML='<div class="err">Сначала напишите решение.</div>';return}
+      run(`Ты — доброжелательный учитель. ${LANG_RULE} ${ctx}\n\nЗадание: ${task}\n\nРешение ученика:\n${a}\n\nПроверь решение: скажи, верно ли оно, найди ошибки, объясни, как исправить, но не давай сразу полный готовый ответ, если ученик сильно ошибся. Коротко, по пунктам.`,e.target)};
+    el.querySelector('.hint').onclick=e=>run(`Ты — доброжелательный учитель. ${LANG_RULE} ${ctx}\n\nЗадание: ${task}\n\nДай одну короткую подсказку, с чего начать, без готового решения.`,e.target);
+  });
+}
+async function moreTask(ctx,level){
+  const b=$('harder');b.disabled=true;const box=document.createElement('div');box.className='task';box.innerHTML='<div class="skel"><i></i><i style="width:80%"></i><i style="width:60%"></i></div>';$('tasks').append(box);box.scrollIntoView({behavior:'smooth',block:'center'});
+  try{const x=await askAI([{role:'user',content:`Ты — учитель. ${LANG_RULE} ${ctx}\n\nПридумай ОДНО новое практическое задание по этой теме, сложнее предыдущих (уровень сложности ${level} из 10). Только формулировка задания, 2–5 предложений, без решения.`}]);
+    const lv=level<=4?'Сложное':'Эксперт';const tmp=document.createElement('div');tmp.innerHTML=taskHTML(lv,x,document.querySelectorAll('.task').length-1);box.replaceWith(tmp.firstElementChild);wireTasks(ctx)}
+  catch(e){box.innerHTML='<div class="err">Не удалось создать задачу. Попробуйте через минуту.</div>'}
+  b.disabled=false;
+}
+
+/* ===== AI-панель урока ===== */
+function aiPanel(){return `<section class="ai" aria-label="AI-помощник"><div class="t"><i aria-hidden="true">✦</i>Не понял? Спроси AI</div><div class="log" id="alog" aria-live="polite"><div class="msg a">Спросите что угодно по этому уроку — объясню проще, приведу пример или разберу ваш код.</div></div><form id="af"><label class="sr" for="aq">Вопрос</label><textarea id="aq" rows="1" placeholder="Например: объясни шаг 2 проще"></textarea><button type="submit" aria-label="Отправить">↑</button></form></section>`}
+function wireAI(ctx){
+  const hist=[];const log=$('alog'),q=$('aq');let busy=false;
+  const draw=extra=>{log.innerHTML='<div class="msg a">Спросите что угодно по этому уроку — объясню проще, приведу пример или разберу ваш код.</div>'+hist.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.content):md(m.content)}</div>`).join('')+(extra||'');log.scrollTop=log.scrollHeight};
+  q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('af').requestSubmit()}});
+  $('af').onsubmit=async e=>{e.preventDefault();const v=q.value.trim();if(!v||busy)return;busy=true;q.value='';hist.push({role:'user',content:v});
+    draw('<div class="msg a" id="ap"><span class="typing"><i></i><i></i><i></i></span></div>');
+    const msgs=hist.slice(-10).map(m=>({...m}));if(msgs[0].role!=='user')msgs.shift();
+    msgs[0]={role:'user',content:`Ты — терпеливый учитель школы Kasbim. Объясняй просто, по шагам, с примерами; коротко. ${LANG_RULE}\n${ctx}\n\nВопрос ученика:\n`+msgs[0].content};
+    try{const x=await askAI(msgs,t=>{const p=$('ap');if(p){p.innerHTML=md(t);log.scrollTop=log.scrollHeight}});hist.push({role:'assistant',content:x});draw()}
+    catch(err){hist.pop();draw(`<div class="msg u">${esc(v)}</div><div class="msg a err">Не удалось получить ответ. Сервер мог «уснуть» — попробуйте ещё раз через минуту.</div>`)}
+    busy=false};
+}
+
+/* ===== Школа ===== */
+function grades(){
+  document.title='Школьные уроки — Kasbim';
+  app.innerHTML=`<div class="view">${crumbs([['Обучение','#/'],['Школа','#/school']])}<h1>Школьные уроки</h1><p class="muted" style="margin-top:12px">Выберите класс.</p>
+  <div class="grades">${Array.from({length:11},(_,i)=>i+1).map(g=>`<a class="grade" href="#/school/${g}"><b>${g}</b><small>класс · ${GRADE_SUBJ(g).length} предметов</small></a>`).join('')}</div></div>`;
+}
+function subjects(g){
+  if(!(g>=1&&g<=11))return grades();
+  document.title=g+' класс — Kasbim';
+  app.innerHTML=`<div class="view">${crumbs([['Школа','#/school'],[g+' класс','']])}<h1>${g} класс</h1><p class="muted" style="margin-top:12px">Выберите предмет.</p>
+  <div class="subjects">${GRADE_SUBJ(g).map(s=>`<a class="subj" href="#/school/${g}/${s}"><span class="ic" aria-hidden="true">${SUBJ[s][1]}</span><b>${SUBJ[s][0]}</b></a>`).join('')}</div></div>`;
+}
+async function topics(g,s){
+  if(!SUBJ[s])return subjects(g);
+  const name=SUBJ[s][0];document.title=`${name}, ${g} класс — Kasbim`;
+  app.innerHTML=`<div class="view">${crumbs([['Школа','#/school'],[g+' класс','#/school/'+g],[name,'']])}<div class="lhead"><span class="num" style="background:var(--primary)">${SUBJ[s][1]}</span><div><h1>${name}</h1><p class="muted">${g} класс · темы по порядку, от простого к сложному</p></div></div><div class="path" id="tl"><div class="paper skel"><i></i><i style="width:85%"></i><i style="width:70%"></i><i style="width:90%"></i></div></div></div>`;
+  const key=`kasbim-topics-${LANG}-${g}-${s}`;let list=store.get(key,null);
+  if(!list){try{const x=await askAI([{role:'user',content:`Составь список из 12 основных тем школьного предмета «${name}» для ${g} класса (программа школ Узбекистана / стран СНГ), в порядке изучения от простого к сложному. ${LANG_RULE} Формат: только нумерованный список, по одной теме в строке, без пояснений.`}]);
+      list=x.split('\n').map(l=>l.replace(/^\s*\d+[.)]\s*/,'').replace(/\*\*/g,'').trim()).filter(l=>l&&l.length<120).slice(0,14);if(list.length<3)throw 0;store.set(key,list)}
+    catch(e){$('tl').innerHTML=`<div class="err">Не удалось загрузить темы. Сервер AI мог «уснуть» — <a href="javascript:location.reload()">обновите страницу</a> через минуту.</div>`;return}}
+  if(location.hash!==`#/school/${g}/${s}`)return;
+  $('tl').innerHTML=list.map((t,i)=>`<a class="litem ${done['s'+g+s+i]?'done':''}" href="#/school/${g}/${s}/${i}"><span class="n">${done['s'+g+s+i]?'✓':i+1}</span><span><b>${esc(t)}</b><small>Объяснение по шагам + практика 4 уровней</small></span><span class="lvl">${i<4?'Основа':i<8?'Средний':'Продвинутый'}</span></a>`).join('');
+}
+async function schoolLesson(g,s,i){
+  const name=SUBJ[s]&&SUBJ[s][0];const list=store.get(`kasbim-topics-${LANG}-${g}-${s}`,null);
+  if(!name||!list||!list[i])return topics(g,s);
+  const topic=list[i];document.title=topic+' — Kasbim';
+  const ctx=`Школьный урок: предмет «${name}», ${g} класс, тема «${topic}».`;
+  app.innerHTML=`<div class="view">${crumbs([['Школа','#/school'],[g+' класс','#/school/'+g],[name,`#/school/${g}/${s}`],['Тема '+(i+1),'']])}
+  <div class="lesson"><article class="paper prose"><span class="lvl">${name} · ${g} класс · тема ${i+1} из ${list.length}</span><h1 style="margin:14px 0 8px">${esc(topic)}</h1>
+  <div id="lb"><div class="skel"><i></i><i style="width:92%"></i><i style="width:75%"></i><i></i><i style="width:60%"></i></div><p class="muted" style="font-size:14px">Готовим урок… Первый раз может занять до минуты.</p></div>
+  <div class="nav2">${i>0?`<a class="btn btn-s" href="#/school/${g}/${s}/${i-1}">← Назад</a>`:'<span></span>'}<button class="btn btn-p" id="fin" type="button">${done['s'+g+s+i]?'Тема пройдена ✓':'Я разобрался'}</button>${i<list.length-1?`<a class="btn btn-s" href="#/school/${g}/${s}/${i+1}">Дальше →</a>`:`<a class="btn btn-s" href="#/school/${g}/${s}">К темам →</a>`}</div>
+  </article><aside class="side">${aiPanel()}</aside></div></div>`;
+  $('fin').onclick=()=>{markDone('s'+g+s+i);$('fin').textContent='Тема пройдена ✓'};
+  wireAI(ctx);
+  const key=`kasbim-lesson-${LANG}-${g}-${s}-${i}`;let body=store.get(key,null);
+  const show=b=>{const parts=b.split(/^#+\s*(?:Практика|Amaliyot|Practice).*$/mi);$('lb').innerHTML=md(parts[0])+(parts[1]?'<div class="step">Практика</div><div class="tasks" id="tasks"></div>':'');
+    if(parts[1]){const tasks=parts[1].split('\n').map(l=>l.match(/^\s*(?:\d+[.)]|[-*])\s*(?:\*\*)?\s*(Уровень\s*\d|Daraja\s*\d|Level\s*\d)?[^:]*?:?\s*(.*)$/i)).filter(m=>m&&m[2]&&m[2].length>8);
+      const lv=['Лёгкое','Среднее','Сложное','Эксперт'];$('tasks').innerHTML=tasks.slice(0,8).map((m,k)=>taskHTML(lv[Math.min(3,Math.floor(k/2))],m[2].replace(/\*\*/g,''),k)).join('');wireTasks(ctx)}};
+  if(body){show(body);return}
+  try{body=await askAI([{role:'user',content:`Ты — опытный школьный учитель. ${LANG_RULE} Напиши подробный урок для ученика ${g} класса по предмету «${name}», тема «${topic}».
+Структура (заголовки через ##):
+## Зачем это нужно — 2–3 предложения
+## Шаг 1, ## Шаг 2, ## Шаг 3 (и больше, если нужно) — объяснение по шагам простым языком, с примерами и разобранными решениями
+## Запомни — 3–5 главных правил списком
+## Практика — ровно 8 заданий нумерованным списком, от самых лёгких к сложным: задания 1–2 лёгкие, 3–4 средние, 5–6 сложные, 7–8 олимпиадного уровня. Только условия, без ответов.
+Пиши по возрасту ученика.`}],x=>{if(location.hash.endsWith(`/${s}/${i}`))$('lb').innerHTML=md(x)});
+    store.set(key,body);if(location.hash.endsWith(`/${s}/${i}`))show(body)}
+  catch(e){$('lb').innerHTML='<div class="err">Не удалось подготовить урок. Сервер AI мог «уснуть» — обновите страницу через минуту.</div>'}
+}
+route();
+</script>
+</body>
+</html>
