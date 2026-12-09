@@ -55,7 +55,7 @@ http.createServer(async (req, res) => {
   const path = req.url.split("?")[0];
   if (req.method === "GET" && path === "/health") {
     res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-    return res.end("CashLab AI server: ok");
+    return res.end("Kasbim AI server: ok");
   }
   // Диагностика: какая модель Gemini отвечает (ключ не показывается). Не чаще раза в минуту.
   if (req.method === "GET" && path === "/diag") {
@@ -85,4 +85,4 @@ http.createServer(async (req, res) => {
     console.error(e);
     res.writeHead(500); res.end("error");
   }
-}).listen(PORT, () => console.log(`CashLab AI server on port ${PORT}`));
+}).listen(PORT, () => console.log(`Kasbim AI server on port ${PORT}`));

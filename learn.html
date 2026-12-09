@@ -105,8 +105,8 @@ main{padding-bottom:var(--s8)}
 .lesson{display:grid;grid-template-columns:1fr 340px;gap:var(--s6);align-items:start}
 @media (max-width:960px){.lesson{grid-template-columns:1fr}}.lesson>*{min-width:0}.side{min-width:0}
 .paper{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:clamp(20px,4vw,44px);box-shadow:var(--shadow)}
-.prose h2{margin:var(--s6) 0 var(--s3)}.prose h2:first-child{margin-top:0}
-.prose h3{margin:var(--s5) 0 var(--s2)}
+.prose h2{margin:var(--s6) 0 var(--s3);font-size:clamp(21px,2.2vw,26px)}.prose h2:first-child{margin-top:0}
+.prose h3{margin:var(--s5) 0 var(--s2);font-size:18px}
 .prose p{margin:var(--s3) 0;color:var(--text-2)}
 .prose ul,.prose ol{padding-left:22px;color:var(--text-2)}.prose li{margin:6px 0}
 .prose b,.prose strong{color:var(--text)}
@@ -721,7 +721,7 @@ function codeLesson(id,i){
   app.innerHTML=`<div class="view" style="--c:${f.c}">${crumbs([['Программирование','#/code'],[f.n+' этаж · '+f.name,'#/code/'+f.id],['Урок '+(i+1),'']])}
   <div class="lesson"><article class="paper prose">
     <span class="lvl">Урок ${i+1} из ${f.lessons.length} · ${l.lv}</span>
-    <h1 style="margin:14px 0 8px">${esc(l.t)}</h1>
+    <h1 style="margin:14px 0 8px;font-size:clamp(28px,3.6vw,44px)">${esc(l.t)}</h1>
     ${md(l.body)}
     <div class="step">Практика</div>
     <div class="tasks" id="tasks">${l.tasks.map((t,k)=>taskHTML(t[0],t[1],k)).join('')}</div>
@@ -801,7 +801,7 @@ async function schoolLesson(g,s,i){
   const topic=list[i];document.title=topic+' — Kasbim';
   const ctx=`Школьный урок: предмет «${name}», ${g} класс, тема «${topic}».`;
   app.innerHTML=`<div class="view">${crumbs([['Школа','#/school'],[g+' класс','#/school/'+g],[name,`#/school/${g}/${s}`],['Тема '+(i+1),'']])}
-  <div class="lesson"><article class="paper prose"><span class="lvl">${name} · ${g} класс · тема ${i+1} из ${list.length}</span><h1 style="margin:14px 0 8px">${esc(topic)}</h1>
+  <div class="lesson"><article class="paper prose"><span class="lvl">${name} · ${g} класс · тема ${i+1} из ${list.length}</span><h1 style="margin:14px 0 8px;font-size:clamp(28px,3.6vw,44px)">${esc(topic)}</h1>
   <div id="lb"><div class="skel"><i></i><i style="width:92%"></i><i style="width:75%"></i><i></i><i style="width:60%"></i></div><p class="muted" style="font-size:14px">Готовим урок… Первый раз может занять до минуты.</p></div>
   <div class="nav2">${i>0?`<a class="btn btn-s" href="#/school/${g}/${s}/${i-1}">← Назад</a>`:'<span></span>'}<button class="btn btn-p" id="fin" type="button">${done['s'+g+s+i]?'Тема пройдена ✓':'Я разобрался'}</button>${i<list.length-1?`<a class="btn btn-s" href="#/school/${g}/${s}/${i+1}">Дальше →</a>`:`<a class="btn btn-s" href="#/school/${g}/${s}">К темам →</a>`}</div>
   </article><aside class="side">${aiPanel()}</aside></div></div>`;
