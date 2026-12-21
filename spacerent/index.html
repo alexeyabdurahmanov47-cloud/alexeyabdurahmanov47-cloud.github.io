@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceRent</title>
+<meta name="claude:search" content="SpaceRent is a worldwide apartment rental site prototype with a large interactive 3D globe that zooms into a detailed map of countries, regions and cities, country and city filters, a catalogue with a sticky map, a currency converter and a language switch. People search with an AI assistant, open listings with a 3D dollhouse tour and day-night slider, and hosts sign in to publish their own listings. Black, blue, green and yellow design, similar to Airbnb or Booking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#05070b;--bg2:#0a1020;--card:#0b1222;--line:#1f2c4d;--ink:#f2f4f8;--mute:#9aa6c2;--acc:#ffd23f;--acc2:#2fbf71;--blue:#3a7bff;--sky:#1d4f93;--r:16px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:80px}
+body{margin:0;background:radial-gradient(1400px 900px at 85% -10%,rgba(58,123,255,.22) 0%,transparent 60%),radial-gradient(1200px 900px at -10% 55%,rgba(47,191,113,.16) 0%,transparent 55%),radial-gradient(900px 700px at 100% 85%,rgba(255,210,63,.08) 0%,transparent 60%),#05070b;color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.08;margin:0;font-weight:700}
+h2{font-size:clamp(26px,3.4vw,40px)}
+a{color:var(--acc2)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--acc);color:#05070b;font-weight:700;transition:transform .18s ease,background .2s}
+.btn:active{transform:scale(.97)!important}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.small{min-height:36px;padding:0 14px;font-size:14px}
+.field{display:grid;gap:6px;font-size:13px;color:var(--mute);font-weight:600}
+.field input,.field select,.field textarea{min-height:46px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:#080d1a;padding:8px 12px;color:var(--ink);width:100%}
+.field textarea{min-height:90px;resize:vertical}
+.demo{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#2a2f55;color:#c9cff2}
+.note{font-size:13px;color:var(--mute)}
+.skel{background:linear-gradient(100deg,#0e1528 30%,#1b2748 50%,#0e1528 70%);background-size:300% 100%;animation:sh 1.3s linear infinite;border-radius:12px}
+@keyframes sh{to{background-position:-150% 0}}
+.reveal .ln{display:block;overflow:hidden}
+.reveal .ln>span{display:block;transform:translateY(105%);transition:transform .8s cubic-bezier(.2,.7,.1,1)}
+.reveal.in .ln>span{transform:none}
+.reveal.in .ln:nth-child(2)>span{transition-delay:.12s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal .ln>span{transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:40;background:rgba(5,7,11,.94);border-bottom:1px solid #1a2440}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:Unbounded;font-weight:700;font-size:20px;margin-right:auto}
+header nav{display:flex;gap:4px;flex-wrap:wrap}
+header nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 12px;border-radius:10px;font-size:15px}
+header nav a:hover{background:#121c36}
+.pick{display:flex;gap:8px}
+.pick select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:#080d1a;padding:0 8px;font-size:14px;max-width:150px}
+#who{font-size:14px;font-weight:700}
+@media(max-width:700px){header .wrap{gap:6px 10px}.logo{font-size:17px}.pick{order:2}header nav{order:3;width:100%}header nav a{padding:6px 10px;font-size:14px}.pick select{max-width:118px}}
+</style>
+<header>
+ <div class="wrap">
+  <a class="logo" href="#top" aria-label="SpaceRent">
+   <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#1d4f93"/><path d="M11 22 20 13l9 9v8H11z" fill="#2fbf71"/><rect x="17.5" y="24" width="5" height="6" fill="#05070b"/><ellipse cx="20" cy="20" rx="19" ry="6.5" fill="none" stroke="#ffd23f" stroke-width="1.8" transform="rotate(-18 20 20)"/></svg>
+   SpaceRent
+  </a>
+  <nav>
+   <a href="#catalog" data-t="navCatalog">Каталог</a>
+   <a href="#host" data-t="navHost">Сдать жильё</a>
+  </nav>
+  <div class="pick">
+   <select id="lang" aria-label="Язык"></select>
+   <select id="cur" aria-label="Валюта"></select>
+  </div>
+  <span id="who"></span>
+ </div>
+</header>
+
+<style>
+#top{position:relative;min-height:calc(100svh - 64px);overflow:hidden;background:radial-gradient(1100px 800px at 66% 50%,#123a7a 0%,#081a3a 40%,#030509 78%)}
+#globe{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#globe:active{cursor:grabbing}
+.hero{position:relative;z-index:2;pointer-events:none;display:flex;align-items:center;min-height:calc(100svh - 64px);padding-block:40px}
+.hero .box{pointer-events:auto;max-width:560px;background:linear-gradient(160deg,rgba(6,10,22,.94),rgba(8,14,30,.86));border:1px solid #24356a;border-radius:24px;padding:26px;will-change:transform}
+.hero h1{font-size:clamp(34px,5.4vw,72px);margin-bottom:14px;letter-spacing:-.01em}
+.hero p.lead{color:#c4cde3;margin:0 0 18px;font-size:17px}
+.sform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sform .wide{grid-column:1/-1}
+.ai{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.ai input{flex:1 1 220px;min-height:48px;border-radius:999px;border:1px solid #2f4f9a;background:#080d1a;padding:0 18px;font-size:16px}
+#aiOut{margin-top:10px;font-size:14px;color:#dfe6f7;min-height:1em}
+.gtip{position:absolute;z-index:3;pointer-events:none;background:#080d1a;border:1px solid var(--line);padding:6px 10px;border-radius:10px;font-size:13px;font-weight:600;display:none;white-space:nowrap}
+.ghint{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;white-space:nowrap;z-index:2;font-size:12px;color:var(--mute)}
+.zoom{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:3;display:grid;gap:8px}
+.zoom button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(6,10,22,.85);font-size:20px;font-weight:700}
+@media(max-width:820px){.hero{align-items:flex-end;padding-top:46svh}.hero .box{padding:18px}.zoom{top:24%}}
+</style>
+<section id="top" aria-label="Глобус">
+ <canvas id="globe" tabindex="0" aria-label="3D-глобус: перетащите для вращения, колесо или кнопки для приближения"></canvas>
+ <div class="gtip" id="gtip"></div>
+ <div class="zoom"><button id="zIn" aria-label="Приблизить">+</button><button id="zOut" aria-label="Отдалить">−</button></div>
+ <div class="ghint" data-t="globeHint">Крутите глобус, приближайте — появятся города и объявления</div>
+ <div class="wrap hero">
+  <div class="box" id="heroBox">
+   <h1 data-t="heroTitle">Жильё на любой точке планеты</h1>
+   <p class="lead" data-t="heroLead">Выберите страну и город или просто опишите, что ищете.</p>
+   <form class="sform" id="sform">
+    <label class="field">
+     <span data-t="country">Страна</span>
+     <select id="fCountry"></select>
+    </label>
+    <label class="field">
+     <span data-t="city">Город</span>
+     <select id="fCity"></select>
+    </label>
+    <label class="field"><span data-t="checkin">Заезд</span><input type="date" id="fIn"></label>
+    <label class="field"><span data-t="checkout">Выезд</span><input type="date" id="fOut"></label>
+    <label class="field"><span data-t="guests">Гости</span><input type="number" id="fGuests" min="1" max="16" value="2"></label>
+    <div class="field"><span>&nbsp;</span><button class="btn mag" type="submit" data-t="find">Найти жильё</button></div>
+   </form>
+   <form class="ai" id="aiForm">
+    <input id="aiQ" data-tp="aiPh" placeholder="Например: двушка в Ташкенте до $50, можно с собакой" aria-label="ИИ-поиск">
+    <button class="btn ghost mag" type="submit" data-t="aiBtn">ИИ-поиск</button>
+   </form>
+   <div id="aiOut" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+#stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-block:26px}
+#stats div{display:grid;gap:2px}
+#stats b{font-family:Unbounded;font-size:clamp(26px,4vw,48px);line-height:1;color:var(--acc)}
+#stats div:nth-child(2) b{color:var(--blue)}#stats div:nth-child(3) b{color:var(--acc2)}#stats div:nth-child(4) b{color:#fff}
+#stats span{color:var(--mute);font-weight:600;font-size:14px}
+#dests{padding:64px 0 10px}
+#dests .lead{color:var(--mute);margin:10px 0 22px}
+#dest{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.dcard{position:relative;min-height:190px;border-radius:22px;border:1px solid #24356a;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:4px;text-align:left;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,var(--b) 0%,transparent 60%),linear-gradient(200deg,var(--a),#05070b);transition:transform .25s,border-color .25s}
+.dcard::before{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;border:1px solid rgba(255,255,255,.18);box-shadow:0 0 0 22px rgba(255,255,255,.04),0 0 0 48px rgba(255,255,255,.03)}
+.dcard:hover{border-color:var(--acc)}
+.dn2{font-family:Unbounded;font-size:clamp(20px,2.2vw,28px);font-weight:700;color:#fff}
+.dc{font-size:13px;color:#cfe8da;font-weight:600}
+.dp{font-size:14px;font-weight:800;color:#05070b;background:var(--acc);border-radius:999px;padding:3px 10px;margin-top:6px}
+@media(max-width:900px){#dest{grid-template-columns:repeat(2,minmax(0,1fr))}#stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.dcard{min-height:150px}}
+</style>
+<section aria-label="SpaceRent" id="statsBand" style="border-block:1px solid #1a2440;background:rgba(6,10,20,.6)"><div class="wrap" id="stats"></div></section>
+<section id="dests">
+ <div class="wrap">
+  <h2 class="reveal"><span class="ln"><span data-t="destTitle">Популярные направления</span></span></h2>
+  <p class="lead" data-t="destLead">Нажмите на город — глобус и каталог перенесутся туда.</p>
+  <div id="dest"></div>
+ </div>
+</section>
+
+<style>
+#how{padding:56px 0 8px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.how article{border-radius:22px;padding:22px;border:1px solid var(--line);background:rgba(10,16,32,.7);display:grid;gap:10px;align-content:start}
+.how svg{width:56px;height:56px}
+.how h3{font-size:20px}
+.how p{margin:0;color:var(--mute)}
+.how b{font-family:Unbounded;font-size:13px;color:var(--mute)}
+@media(max-width:820px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="how">
+ <div class="wrap">
+  <h2 class="reveal"><span class="ln"><span data-t="howTitle">Как это работает</span></span></h2>
+  <div class="how">
+   <article><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="#1d4f93"/><path d="M14 24c6-6 12 2 18-2s8 6 10 10" stroke="#2fbf71" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="36" cy="20" r="5" fill="#ffd23f"/></svg><b>01</b><h3 data-t="how1t">Найдите место на глобусе</h3><p data-t="how1d">Покрутите Землю, приблизьте страну и город — объявления появятся прямо на карте.</p></article>
+   <article><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M8 30 28 12l20 18v18H8z" fill="#2fbf71"/><rect x="22" y="34" width="12" height="14" fill="#05070b"/><path d="M28 12 48 30" stroke="#ffd23f" stroke-width="4"/><circle cx="44" cy="14" r="6" fill="#3a7bff"/></svg><b>02</b><h3 data-t="how2t">Осмотрите дом в 3D</h3><p data-t="how2d">Облетите здание, загляните внутрь, переключите день и ночь, посмотрите детали.</p></article>
+   <article><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="12" width="40" height="30" rx="8" fill="#ffd23f"/><path d="M18 42v8l10-8" fill="#ffd23f"/><circle cx="20" cy="27" r="3" fill="#05070b"/><circle cx="28" cy="27" r="3" fill="#05070b"/><circle cx="36" cy="27" r="3" fill="#05070b"/></svg><b>03</b><h3 data-t="how3t">Свяжитесь с хозяином</h3><p data-t="how3d">Цены в вашей валюте, описание на вашем языке, контакт хозяина — в один клик.</p></article>
+  </div>
+ </div>
+</section>
+
+<style>
+#catalog{padding:56px 0 40px}
+.chead{display:flex;flex-wrap:wrap;align-items:end;gap:12px 24px;margin-bottom:18px}
+.chead h2{margin-right:auto}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:rgba(10,16,32,.85);margin-bottom:12px}
+.filters .field{width:130px}
+.filters .field.w{width:170px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chip{min-height:36px;border-radius:999px;border:1px solid var(--line);background:transparent;padding:0 14px;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--acc2);border-color:var(--acc2);color:#05070b}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:22px;align-items:start}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.aside{position:sticky;top:76px;height:calc(100svh - 92px);min-height:420px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#030509}
+#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.mapbar{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.mapbar button{min-height:36px;border-radius:999px;border:1px solid var(--line);background:rgba(5,8,16,.9);padding:0 12px;font-size:13px;font-weight:700}
+.tabs{display:none;gap:8px;margin-bottom:12px}
+#count{font-weight:700;color:#dfe6f7}
+#more{margin:22px auto 0;display:flex}
+@media(max-width:900px){.cgrid{grid-template-columns:minmax(0,1fr)}.tabs{display:flex}.aside{position:relative;top:0;height:70svh}.cgrid.showmap .list,.cgrid.showmap #more{display:none}.cgrid:not(.showmap) .aside{display:none}}
+</style>
+<style>
+.card{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid #1c2a4c;cursor:pointer;transition:border-color .2s,transform .2s;text-align:left;padding:0;display:flex;flex-direction:column}
+.card:hover,.card.on{border-color:var(--acc)}
+.card.on{transform:translateY(-3px)}
+.ph{position:relative;aspect-ratio:400/260;overflow:hidden;background:#0e1830}
+.ph>svg,.ph>img{width:100%;height:100%;display:block;object-fit:cover;transition:transform 7s cubic-bezier(.2,.6,.2,1)}
+.card:hover .ph>svg,.card:hover .ph>img{transform:scale(1.05)}
+.ph .tags{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
+.ph img.r3d{opacity:0;transition:opacity .4s,transform 7s cubic-bezier(.2,.6,.2,1)}.ph img.r3d.ok{opacity:1}
+.live3d{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;transition:opacity .25s;z-index:1}.live3d.on{opacity:1}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(4,6,12,.8);color:#fff}
+.tag.t3d{background:var(--blue);color:#fff}
+.tag.host{background:var(--acc);color:#05070b}
+.cb{padding:12px 14px 14px;display:grid;gap:4px}
+.cb h3{font-family:Manrope;font-size:16px;font-weight:700;line-height:1.3}
+.cb .loc{font-size:13px;color:var(--mute)}
+.cb .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.price{font-weight:800;font-size:17px}
+.price small{font-weight:500;color:var(--mute);font-size:13px}
+.rate{font-size:13px;font-weight:700;color:var(--acc)}
+.empty{grid-column:1/-1;padding:28px;border:1px dashed var(--line);border-radius:16px;text-align:center;color:var(--mute)}
+</style>
+<section id="catalog">
+ <div class="wrap">
+  <div class="chead">
+   <h2 class="reveal"><span class="ln"><span data-t="catTitle">Каталог жилья</span></span></h2>
+   <span id="count"></span>
+  </div>
+  <div class="filters" id="filters">
+   <label class="field"><span id="lMin">Цена от</span><input type="number" id="pMin" min="0" inputmode="numeric"></label>
+   <label class="field"><span id="lMax">Цена до</span><input type="number" id="pMax" min="0" inputmode="numeric"></label>
+   <label class="field w"><span data-t="type">Тип жилья</span><select id="fType"></select></label>
+   <label class="field"><span data-t="rooms">Комнат от</span><select id="fRooms"><option value="0">—</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+   <label class="field"><span data-t="rating">Рейтинг от</span><select id="fRating"><option value="0">—</option><option>4.5</option><option>4.7</option><option>4.9</option></select></label>
+   <label class="field w"><span data-t="sort">Сортировка</span><select id="fSort"></select></label>
+  </div>
+  <div class="chips" id="chips"></div>
+   <p class="note" style="margin:-6px 0 16px"><span data-t="demoNote">Объявления с этой меткой — тестовые данные прототипа, не реальные квартиры. Реальные объявления добавляют хозяева в разделе «Сдать жильё».</span></p>
+  <div class="tabs"><button class="btn small" id="tList" data-t="tabList">Список</button><button class="btn small ghost" id="tMap" data-t="tabMap">Карта</button></div>
+  <div class="cgrid" id="cgrid">
+   <div>
+    <div class="list" id="list"></div>
+    <button class="btn ghost" id="more" hidden data-t="more">Показать ещё</button>
+   </div>
+   <aside class="aside">
+    <canvas id="map" tabindex="0" aria-label="Карта объявлений"></canvas>
+    <div class="mapbar">
+     <button id="mCountry" data-t="wholeCountry">Вся страна</button>
+     <button id="mArea" data-t="searchArea">Искать в этой области</button>
+     <button id="mWorld" data-t="world">Весь мир</button>
+    </div>
+   </aside>
+  </div>
+ </div>
+</section>
+
+<style>
+#host{padding:72px 0 80px;background:linear-gradient(180deg,transparent 0%,rgba(20,40,90,.35) 100%);border-top:1px solid #1a2440}
+.hgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px;margin-top:22px;align-items:start}
+.panel{background:rgba(10,16,32,.92);border:1px solid #1f2c4d;border-radius:20px;padding:22px}
+.panel h3{font-size:20px;margin-bottom:12px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.steps span{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.steps span.on{background:var(--acc);border-color:var(--acc);color:#05070b}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g2 .wide{grid-column:1/-1}
+#pickMap{width:100%;height:320px;border-radius:14px;border:1px solid var(--line);display:block;touch-action:none;background:#030509;cursor:crosshair}
+.ams{display:flex;flex-wrap:wrap;gap:6px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs figure{margin:0;width:110px;display:grid;gap:4px}
+.thumbs img{width:110px;height:80px;object-fit:cover;border-radius:10px}
+.thumbs div{display:flex;gap:4px}
+.thumbs button{flex:1;min-height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:13px}
+.wnav{display:flex;gap:10px;justify-content:space-between;margin-top:18px}
+.mine{display:grid;gap:10px;margin-top:10px}
+.mine .it{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;flex-wrap:wrap}
+.st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#4a3d10}
+.st.ok{background:#1d5a3a}
+#msg{min-height:1.2em;font-size:14px;margin-top:10px;color:#ffe58a}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="host">
+ <div class="wrap">
+  <h2 class="reveal"><span class="ln"><span data-t="hostTitle1">Сдайте своё жильё</span></span><span class="ln"><span data-t="hostTitle2" style="color:var(--acc)">гостям со всего мира</span></span></h2>
+  <div class="hgrid">
+   <div class="panel" id="profile">
+    <h3 data-t="profTitle">Профиль хозяина</h3>
+    <div id="profBody"></div>
+    <h3 style="margin-top:22px" data-t="myTitle">Мои объявления</h3>
+    <div class="mine" id="mine"></div>
+    <div id="modWrap" hidden>
+     <h3 style="margin-top:22px" data-t="modTitle">Модерация</h3>
+     <div class="mine" id="mod"></div>
+    </div>
+   </div>
+   <div class="panel" id="wizard">
+    <h3 data-t="wizTitle">Новое объявление</h3>
+    <div class="steps" id="steps"></div>
+    <div id="w1" class="wstep">
+     <div class="g2">
+      <label class="field"><span data-t="country">Страна</span><select id="hCountry"></select></label>
+      <label class="field"><span data-t="city">Город</span><select id="hCity"></select></label>
+      <label class="field wide"><span data-t="address">Адрес</span><input id="hAddr" data-tp="addrPh" placeholder="Улица, дом"></label>
+      <div class="wide"><p class="note" style="margin:0 0 8px" data-t="pickNote">Нажмите на карте точное место дома.</p><canvas id="pickMap" tabindex="0" aria-label="Выбор точки на карте"></canvas><p class="note" id="hPt"></p></div>
+     </div>
+    </div>
+    <div id="w2" class="wstep" hidden>
+     <div class="g2">
+      <label class="field wide"><span data-t="lTitle">Название</span><input id="hTitle" maxlength="80"></label>
+      <label class="field"><span data-t="type">Тип жилья</span><select id="hType"></select></label>
+      <label class="field"><span data-t="roomsN">Комнат</span><input type="number" id="hRooms" min="1" max="12" value="1"></label>
+      <label class="field"><span data-t="guestsMax">Гостей до</span><input type="number" id="hGuests" min="1" max="20" value="2"></label>
+      <label class="field"><span data-t="area">Площадь, м²</span><input type="number" id="hArea" min="8" max="2000" value="40"></label>
+      <label class="field wide"><span data-t="descr">Описание</span><textarea id="hDesc" maxlength="1500"></textarea></label>
+      <div class="wide field"><span data-t="amen">Удобства</span><div class="ams" id="hAms"></div></div>
+     </div>
+    </div>
+    <div id="w3" class="wstep" hidden>
+     <label class="field"><span data-t="photos">Фотографии (до 10)</span><input type="file" id="hFiles" accept="image/jpeg,image/png,image/webp" multiple></label>
+     <p class="note" id="upNote"></p>
+     <div class="thumbs" id="thumbs"></div>
+     <label class="field" style="margin-top:14px"><span data-t="tourLink">Ссылка на 3D-тур (Matterport и т. п., необязательно)</span><input id="hTour" type="url" placeholder="https://"></label>
+    </div>
+    <div id="w4" class="wstep" hidden>
+     <div class="g2">
+      <label class="field"><span data-t="pricePer">Цена за ночь</span><input type="number" id="hPrice" min="1" value="40"></label>
+      <label class="field"><span data-t="currency">Валюта</span><select id="hCur"></select></label>
+      <label class="field"><span data-t="minN">Минимум ночей</span><input type="number" id="hMinN" min="1" value="1"></label>
+     </div>
+     <p class="note" data-t="modNote">После отправки объявление проверит модератор, затем оно появится в каталоге.</p>
+    </div>
+    <div class="wnav"><button class="btn ghost" id="wBack" data-t="back">Назад</button><button class="btn mag" id="wNext" data-t="next">Далее</button></div>
+    <div id="msg" aria-live="polite"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+footer{padding:28px 0 40px;border-top:1px solid #1a2440;color:var(--mute);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
+</style>
+<footer>
+ <div class="wrap">
+  <span><strong style="color:var(--ink);font-family:Unbounded">SpaceRent</strong> · <a href="#catalog" data-t="navCatalog">Каталог</a> · <a href="#host" data-t="navHost">Сдать жильё</a> · <a href="#dests" data-t="destTitle">Популярные направления</a></span>
+  <span data-t="foot1">Прототип. Курсы валют примерные, демо-объявления не настоящие.</span>
+  <span data-t="foot2">Онлайн-оплата и чат с хозяином появятся в полной версии.</span>
+ </div>
+</footer>
+
+<style>
+dialog#dlg{padding:0;border:0;max-width:min(1200px,100vw);width:100%;max-height:100svh;height:min(100svh,920px);background:#05070b;color:var(--ink);border-radius:22px;overflow:hidden}
+dialog#dlg::backdrop{background:rgba(2,3,8,.8)}
+.dl{height:100%;overflow:auto}
+.dtop{position:relative}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;aspect-ratio:16/8;background:#0e1830}
+.gal>*{flex:0 0 100%;scroll-snap-align:start;position:relative;min-width:0}
+.gal svg,.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.night{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,14,48,.75),rgba(10,10,30,.6));opacity:var(--n,0);mix-blend-mode:multiply}
+.gnav{position:absolute;bottom:12px;right:12px;display:flex;gap:6px}
+.gnav button,.xbtn{width:44px;height:44px;border-radius:999px;border:0;background:rgba(4,6,12,.8);font-size:20px}
+.xbtn{position:absolute;top:12px;right:12px;z-index:3}
+.dbody{padding:22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+.dbody h2{font-size:clamp(22px,3vw,32px);margin:6px 0 8px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.facts span{font-size:14px;padding:6px 12px;border-radius:999px;background:#121c36}
+.book{background:#0b1222;border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px;align-self:start}
+.conv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:14px}
+.dn{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin:10px 0}
+.dn input{flex:1}
+#v3{position:relative;height:min(62svh,560px);background:#05070b;overflow:hidden}
+#v3>canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;transition:opacity .35s}
+#v3.fade>canvas{opacity:0}
+.vposter{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s;opacity:0}.vposter.ok{opacity:1}
+#v3.live .vposter{opacity:0!important;pointer-events:none}
+.vtop{position:absolute;left:12px;top:12px;z-index:3;display:flex;gap:6px;flex-wrap:wrap;padding-right:60px}
+.vtop button,.vrooms button{min-height:38px;border-radius:999px;border:1px solid var(--line);background:rgba(5,7,11,.85);padding:0 14px;font-size:14px;font-weight:700;color:var(--ink)}
+.vtop button[aria-pressed=true],.vrooms button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#05070b}
+#vIn{background:var(--acc2);border-color:var(--acc2);color:#05070b}
+.vrooms{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;align-items:center}
+.vrooms span{font-size:12px;font-weight:800;color:var(--mute);flex:none}
+.vrooms button{flex:none}
+.vcard{position:absolute;right:12px;top:60px;z-index:3;width:min(300px,calc(100% - 24px));max-height:calc(100% - 130px);overflow:auto;background:rgba(5,7,11,.92);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:16px;padding:14px 16px;font-size:14px}
+.vcard h3{font-size:18px;margin-bottom:2px}
+.vcard .va{color:var(--acc);font-weight:800;margin-bottom:8px}
+.vcard b{display:block;color:var(--acc2);font-size:12px;margin-top:8px}
+.vcard p{margin:4px 0 0;color:#dfe6f7}
+.vcard ul{margin:4px 0 0;padding-left:18px;color:#dfe6f7}
+.vload{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:rgba(5,7,11,.85);padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.vhint{position:absolute;left:12px;bottom:60px;z-index:2;font-size:12px;color:#dfe6f7;background:rgba(5,7,11,.6);padding:4px 8px;border-radius:8px;max-width:60%}
+#v3:not(.live) .vhint{display:none}
+@media(max-width:820px){#v3{height:58svh}.vcard{top:auto;bottom:60px;max-height:42%}.vhint{display:none}}
+#tour{position:relative;margin-top:14px;border-radius:16px;overflow:hidden;border:1px solid var(--line);height:420px;background:#05070b;display:none}
+#tour.on{display:block}
+#tour canvas{display:block;width:100%;height:100%}
+.tbar{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
+.tbar button{min-height:36px;border-radius:999px;border:1px solid var(--line);background:rgba(4,6,12,.85);padding:0 12px;font-size:13px;font-weight:700}
+.tbar button[aria-pressed=true]{background:var(--acc);color:#05070b}
+.hs{position:absolute;z-index:2;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid #fff;background:var(--acc);padding:0}
+.hs::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--acc);animation:pu 1.8s ease-out infinite}
+@keyframes pu{from{transform:scale(.5);opacity:1}to{transform:scale(1.5);opacity:0}}
+.hs span{position:absolute;left:28px;top:-6px;white-space:nowrap;background:#080d1a;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+.hs:hover span,.hs:focus span{opacity:1}
+#roomCap{position:absolute;bottom:10px;left:10px;z-index:2;font-size:13px;font-weight:700;background:rgba(4,6,12,.85);padding:6px 10px;border-radius:10px}
+::view-transition-group(lst){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.7,.1,1)}
+@media(max-width:820px){.dbody{grid-template-columns:minmax(0,1fr)}dialog#dlg{border-radius:0;height:100svh}.gal{aspect-ratio:4/3}#tour{height:340px}}
+</style>
+<dialog id="dlg" aria-label="Объявление"><div class="dl" id="dl"></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="globe.js"></script>
+<script src="house3d.js"></script>
+<script src="tour.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
