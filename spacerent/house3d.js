@@ -7,7 +7,7 @@ const LOADS = {};
 window.loadScript = src => LOADS[src] ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { delete LOADS[src]; rej(new Error('load ' + src)); }; document.head.appendChild(s); });
 const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const RW = 800, RH = 520;
-let T, ren, ready, live = null;
+let T, ren, ready, live = null, owned = false, wantOwn = false;
 const cache = new Map(), queue = []; let busy = false;
 
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
@@ -277,9 +277,9 @@ function roomShots(L) {
  shotCache.set(L.id, p); pump(); return p;
 }
 async function pump() {
- if (busy) return; busy = true;
+ if (busy || owned || wantOwn) return; busy = true;
  try { await init(); } catch (e) { while (queue.length) { const j = queue.shift(); cache.delete(j.key); shotCache.delete(j.key.slice(1)); j.rej(e); } busy = false; return; }
- while (queue.length) {
+ while (queue.length && !wantOwn) {
   const j = queue.shift();
   try { j.res(await j.run()); } catch (e) { cache.delete(j.key); shotCache.delete(j.key.slice(1)); j.rej(e); }
   await new Promise(r => setTimeout(r, 0)); // отдаём кадр браузеру
@@ -287,34 +287,23 @@ async function pump() {
  busy = false;
 }
 
-// ---------- Живой 3D при наведении: облёт и плавный зум ----------
-let liveR = null;
-async function hover(el, L) {
- unhover();
- const me = live = {el, stop: false};
- try { await init(); } catch (e) { return; }
- if (me.stop) return;
- const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
- if (!liveR) { liveR = new T.WebGLRenderer({antialias: true}); setupRen(liveR); liveR.setPixelRatio(Math.min(devicePixelRatio, 1.5)); liveR.domElement.className = 'live3d'; }
- const r2 = liveR; r2.setSize(w, h);
- const cv = r2.domElement; cv.classList.remove('on'); el.appendChild(cv);
- const {scene, cam, target, camPos} = build(L); cam.aspect = w / h; cam.updateProjectionMatrix();
- const off = camPos.clone().sub(target), t0 = performance.now();
- me.scene = scene; me.cv = cv;
- const loop = t => {
-  if (me.stop) return;
-  const s = Math.min(1, (t - t0) / 6000), e = 1 - Math.pow(1 - s, 3);
-  const o = off.clone().applyAxisAngle(new T.Vector3(0, 1, 0), Math.sin((t - t0) / 2600) * .22).multiplyScalar(1 - .32 * e);
-  cam.position.copy(target).add(o); cam.lookAt(target); r2.render(scene, cam);
-  if (t - t0 > 60) cv.classList.add('on');
-  me.raf = requestAnimationFrame(loop);
- };
- me.raf = requestAnimationFrame(loop);
+// ---------- Один общий WebGL-контекст ----------
+// Браузеры (особенно телефоны и Telegram) дают мало WebGL-контекстов, поэтому
+// и снимки для карточек, и 3D-осмотр используют один рендерер по очереди.
+async function acquire(box) {
+ await init(); wantOwn = true;
+ while (busy) await new Promise(r => setTimeout(r, 30));
+ owned = true; wantOwn = false;
+ ren.setPixelRatio(Math.min(devicePixelRatio, 1.5)); ren.setSize(box.clientWidth, box.clientHeight);
+ box.prepend(ren.domElement); return ren;
 }
-function unhover() {
- const me = live; if (!me) return; me.stop = true; live = null;
- cancelAnimationFrame(me.raf);
- if (me.scene) { const sc = me.scene; me.cv.classList.remove('on'); setTimeout(() => { if (!live || live.cv !== me.cv) me.cv.remove(); dispose(sc); }, 260); }
+function release() {
+ if (!owned) return;
+ ren.domElement.remove(); ren.setPixelRatio(1); ren.setSize(RW, RH, false); ren.domElement.removeAttribute('style');
+ ren.toneMappingExposure = 1.05; owned = false; pump();
 }
-window.House3D = {thumb, roomShots, cached: id => done.get(id), hover, unhover, init, build: L => build(L), setupRen: r => setupRen(r), dispose: s => dispose(s), rng};
+// Наведение: оживление делает CSS-зум снимка, отдельный контекст не нужен
+function hover() {}
+function unhover() {}
+window.House3D = {thumb, roomShots, cached: id => done.get(id), hover, unhover, init, acquire, release, build: L => build(L), setupRen: r => setupRen(r), dispose: s => dispose(s), rng};
 }

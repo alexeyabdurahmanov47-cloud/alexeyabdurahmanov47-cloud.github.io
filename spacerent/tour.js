@@ -145,8 +145,8 @@ async function openTour(box, L, t, ui) {
  closeTour();
  await House3D.init(); await window.loadScript(OC);
  const T = THREE;
- const ren = new T.WebGLRenderer({antialias: true}); House3D.setupRen(ren); ren.setPixelRatio(Math.min(devicePixelRatio, 1.5)); ren.setSize(box.clientWidth, box.clientHeight);
- box.prepend(ren.domElement);
+ const ren = await House3D.acquire(box);
+ if (!box.isConnected) { House3D.release(); throw new Error('closed'); }
  const cam = new T.PerspectiveCamera(50, box.clientWidth / box.clientHeight, .05, 800);
  const ctl = new T.OrbitControls(cam, ren.domElement); ctl.enableDamping = true;
  const ext = House3D.build(L), intr = buildInterior(L);
@@ -185,13 +185,15 @@ async function openTour(box, L, t, ui) {
  }
  // клик по полу плана — переход в комнату
  const ray = new T.Raycaster(), mv = new T.Vector2(); let down = null;
- ren.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
- ren.domElement.addEventListener('pointerup', e => {
+ const onDown = e => down = [e.clientX, e.clientY];
+ ren.domElement.addEventListener('pointerdown', onDown);
+ const onUp = e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || mode !== 'int') return;
   const b = ren.domElement.getBoundingClientRect(); mv.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1);
   ray.setFromCamera(mv, cam); const hit = ray.intersectObjects(intr.floorMeshes)[0];
   if (hit) showRoom(intr.rooms.indexOf(hit.object.userData.room));
- });
+ };
+ ren.domElement.addEventListener('pointerup', onUp);
  const ro = new ResizeObserver(() => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; ren.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); });
  ro.observe(box);
  let raf;
@@ -208,7 +210,7 @@ async function openTour(box, L, t, ui) {
  };
  raf = requestAnimationFrame(loop);
  showExterior(false);
- cur = {ren, ro, stop: () => cancelAnimationFrame(raf), hotEls, ext, intr, rooms: intr.rooms,
+ cur = {ren, ro, stop: () => { cancelAnimationFrame(raf); ctl.dispose(); ren.domElement.removeEventListener('pointerdown', onDown); ren.domElement.removeEventListener('pointerup', onUp); }, hotEls, ext, intr, rooms: intr.rooms,
   exterior: () => showExterior(true), plan: showPlan, room: showRoom,
   night: v => { nightV = v; intr.night(v); if (mode === 'ext') ren.toneMappingExposure = 1.05 - .55 * v; }};
  return cur;
@@ -217,7 +219,7 @@ function closeTour() {
  if (!cur) return;
  cur.stop(); cur.ro.disconnect(); cur.hotEls.forEach(o => o.el.remove());
  House3D.dispose(cur.ext.scene); House3D.dispose(cur.intr.scene);
- cur.ren.dispose(); cur.ren.forceContextLoss?.(); cur.ren.domElement.remove(); cur = null;
+ House3D.release(); cur = null;
 }
 window.Tour = {open: openTour, close: closeTour, roomList, buildInterior, get cur() { return cur; }};
 }
