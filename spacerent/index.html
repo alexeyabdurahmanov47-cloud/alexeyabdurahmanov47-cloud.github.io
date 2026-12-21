@@ -61,6 +61,7 @@ header nav a:hover{background:#121c36}
   <nav>
    <a href="#catalog" data-t="navCatalog">Каталог</a>
    <a href="#host" data-t="navHost">Сдать жильё</a>
+   <a href="#support" data-t="sup_title">Техподдержка</a>
   </nav>
   <div class="pick">
    <select id="lang" aria-label="Язык"></select>
@@ -328,6 +329,31 @@ header nav a:hover{background:#121c36}
 </section>
 
 <style>
+#support{padding:56px 0 64px}
+.sup{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;border-radius:26px;padding:28px;border:1px solid var(--line);background:radial-gradient(600px 300px at 100% 0%,rgba(58,123,255,.25),transparent 70%),radial-gradient(500px 260px at 0% 100%,rgba(47,191,113,.18),transparent 70%),rgba(10,16,32,.9)}
+.sup h2{margin-bottom:10px}
+.sup p{margin:0 0 6px;color:#c4cde3}
+.sup .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.tgbtn{background:#2aabee;color:#fff}
+.tgbtn svg{width:22px;height:22px}
+@media(max-width:820px){.sup{grid-template-columns:minmax(0,1fr)}.sup .acts{justify-content:flex-start}}
+</style>
+<section id="support">
+ <div class="wrap">
+  <div class="sup">
+   <div>
+    <h2 class="reveal"><span class="ln"><span data-t="sup_title">Техподдержка</span></span></h2>
+    <p data-t="sup_text">Есть вопрос по бронированию, объявлению или работе сайта? Напишите нам в Telegram — ответим на русском, узбекском или английском.</p>
+    <p class="note" id="supNote"></p>
+   </div>
+   <div class="acts">
+    <a class="btn tgbtn mag" id="supBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.6 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.9 13 2.3 11.6c-1-.3-1-1 .2-1.5L20.5 3c.8-.3 1.6.2 1.4 1.6z"/></svg><span data-t="sup_btn">Написать в Telegram</span></a>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
 footer{padding:28px 0 40px;border-top:1px solid #1a2440;color:var(--mute);font-size:13px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
 </style>
@@ -398,6 +424,7 @@ dialog#dlg::backdrop{background:rgba(2,3,8,.8)}
 </style>
 <dialog id="dlg" aria-label="Объявление"><div class="dl" id="dl"></div></dialog>
 
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="data.js"></script>
 <script src="globe.js"></script>

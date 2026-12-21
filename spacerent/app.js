@@ -7,11 +7,22 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 const store = {get(k) { try { return localStorage.getItem('sr_' + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('sr_' + k, v); } catch (e) {} }};
 const use = n => (window.claude && window.claude.use) ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
 
+// ---------- Telegram Mini App ----------
+// Имя бота поддержки (без @). Токен бота на сайте не хранится — он нужен только на сервере.
+const SUPPORT_BOT = '';
+const tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData ? window.Telegram.WebApp : null;
+if (tg) {
+ try { tg.ready(); tg.expand(); tg.disableVerticalSwipes?.(); tg.setHeaderColor?.('#05070b'); tg.setBackgroundColor?.('#05070b'); } catch (e) {}
+ document.documentElement.classList.add('in-tg');
+}
+const haptic = () => { try { tg?.HapticFeedback?.impactOccurred('light'); } catch (e) {} };
+
 // ---------- Язык ----------
 const LANGS = {ru: 'Русский', en: 'English', uz: 'Oʻzbekcha'};
 const LOC = {ru: 'ru-RU', en: 'en-US', uz: 'uz-Latn-UZ'};
 const nav = (navigator.language || 'ru').toLowerCase();
-let lang = store.get('lang') || (nav.startsWith('uz') ? 'uz' : /^(ru|kk|ky|tg|be|uk)/.test(nav) ? 'ru' : nav.startsWith('en') ? 'en' : 'ru');
+const tgLang = (tg?.initDataUnsafe?.user?.language_code || '').toLowerCase();
+let lang = store.get('lang') || (tgLang && T[tgLang] ? tgLang : '') || (nav.startsWith('uz') ? 'uz' : /^(ru|kk|ky|tg|be|uk)/.test(nav) ? 'ru' : nav.startsWith('en') ? 'en' : 'ru');
 if (!T[lang]) lang = 'ru';
 const t = (k, v) => { let s = (T[lang][k] ?? T.ru[k] ?? k); if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s; };
 let regionNames, curNames;
@@ -227,6 +238,8 @@ const dlg = $('dlg');
 function nights() { const a = new Date($('fIn').value), b = new Date($('fOut').value); const n = Math.round((b - a) / 864e5); return n > 0 ? n : 1; }
 function openListing(l, cardEl) {
  if (!l) return;
+ haptic();
+ if (tg?.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(closeDlg); }
  const go = () => { fillDialog(l); if (!dlg.open) dlg.showModal(); heroG.paused = mapG.paused = true; };
  const ph = cardEl?.querySelector('.ph');
  if (document.startViewTransition && ph && !RM.matches) {
@@ -235,7 +248,8 @@ function openListing(l, cardEl) {
   tr.finished.finally(() => { const g = $('gal')?.firstElementChild; if (g) g.style.viewTransitionName = ''; });
  } else go();
 }
-dlg.addEventListener('close', () => { Tour.close(); heroG.paused = mapG.paused = false; heroG.dirty = mapG.dirty = true; });
+function closeDlg() { if (dlg.open) dlg.close(); }
+dlg.addEventListener('close', () => { try { tg?.BackButton.offClick(closeDlg); tg?.BackButton.hide(); } catch (e) {} Tour.close(); heroG.paused = mapG.paused = false; heroG.dirty = mapG.dirty = true; });
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 function fillDialog(l) {
  House3D.unhover(); Tour.close();
@@ -491,7 +505,7 @@ function applyLang() {
  document.querySelectorAll('[data-tp]').forEach(e => e.placeholder = t(e.dataset.tp));
  mkNames(); mkCityPts(); fillHeader(); fillFilters();
  fillCountrySel($('fCountry'), S.cc); fillCitySel($('fCity'), S.cc, S.city);
- wizInit(); renderProfile(); renderMine(); renderMod(); render(); renderDest();
+ wizInit(); renderProfile(); renderMine(); renderMod(); render(); renderDest(); setupSupport();
  [heroG, mapG, pickG].forEach(g => { g.ver++; g.dirty = true; });
 }
 $('lang').onchange = e => { lang = e.target.value; store.set('lang', lang); applyLang(); };
@@ -526,6 +540,13 @@ function renderDest() {
   return `<button class="dcard mag" data-c="${c.i}" style="--a:${DCOL[i][0]};--b:${DCOL[i][1]}"><span class="dn2">${esc(cityName(c))}</span><span class="dc">${esc(cname(c.cc))} · ${esc(t('found', {n: L.length}))}</span>${isFinite(min) ? `<span class="dp">${esc(t('fromP', {p: money(min)}))}</span>` : ''}</button>`; }).join('');
 }
 $('dest').onclick = e => { const b = e.target.closest('.dcard'); if (!b) return; const c = CITIES[+b.dataset.c]; setCountry(c.cc, false); setCity(c.i, true); $('catalog').scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth'}); };
+
+// ---------- Техподдержка ----------
+function setupSupport() {
+ const b = $('supBtn'), url = SUPPORT_BOT ? 'https://t.me/' + SUPPORT_BOT.replace(/^@/, '') : '';
+ b.hidden = !url; $('supNote').textContent = url ? '' : t('sup_soon');
+ if (url) { b.href = url; b.onclick = e => { haptic(); if (tg?.openTelegramLink) { e.preventDefault(); tg.openTelegramLink(url); } }; }
+}
 
 // ---------- Старт ----------
 $('list').innerHTML = Array.from({length: 6}, () => `<div class="card"><div class="ph skel"></div><div class="cb"><div class="skel" style="height:18px;width:80%"></div><div class="skel" style="height:14px;width:55%;margin-top:6px"></div></div></div>`).join('');
