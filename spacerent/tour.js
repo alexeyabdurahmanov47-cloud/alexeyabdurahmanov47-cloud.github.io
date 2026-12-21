@@ -219,5 +219,5 @@ function closeTour() {
  House3D.dispose(cur.ext.scene); House3D.dispose(cur.intr.scene);
  cur.ren.dispose(); cur.ren.forceContextLoss?.(); cur.ren.domElement.remove(); cur = null;
 }
-window.Tour = {open: openTour, close: closeTour, roomList, get cur() { return cur; }};
+window.Tour = {open: openTour, close: closeTour, roomList, buildInterior, get cur() { return cur; }};
 }

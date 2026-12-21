@@ -52,6 +52,97 @@ header nav a:hover{background:#121c36}
 #who{font-size:14px;font-weight:700}
 @media(max-width:700px){header .wrap{gap:6px 10px}.logo{font-size:17px}.pick{order:2}header nav{order:3;width:100%}header nav a{padding:6px 10px;font-size:14px}.pick select{max-width:118px}}
 </style>
+<style>
+/* ---- эффекты ---- */
+#progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:60;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#3a7bff,#2fbf71,#ffd23f)}
+.blob{position:fixed;left:0;top:0;width:600px;height:600px;border-radius:50%;pointer-events:none;z-index:-1;filter:blur(30px);opacity:.5;will-change:transform;transform:translate3d(calc(50vw - 300px),-200px,0)}
+.blob.b1{background:radial-gradient(circle,rgba(58,123,255,.35),transparent 62%)}
+.blob.b2{background:radial-gradient(circle,rgba(47,191,113,.28),transparent 62%)}
+.blob.b3{background:radial-gradient(circle,rgba(255,210,63,.16),transparent 62%)}
+header nav{position:relative}
+header nav .ind{position:absolute;left:0;bottom:2px;height:3px;border-radius:3px;background:var(--acc);transition:transform .35s cubic-bezier(.2,.7,.1,1),width .35s cubic-bezier(.2,.7,.1,1),opacity .2s;opacity:0}
+.sw{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.06em}
+.sw>span{display:inline-block;transform:translateY(110%) rotate(4deg);transform-origin:0 100%}
+.split-in .sw>span{animation:swin .9s cubic-bezier(.2,.7,.1,1) both;animation-delay:calc(var(--i)*70ms + .1s)}
+@keyframes swin{to{transform:none}}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease var(--d,0ms),transform .8s cubic-bezier(.2,.7,.1,1) var(--d,0ms)}
+.rv.shown{opacity:1;transform:none}
+.curtain{clip-path:inset(0 0 100% 0 round 22px);transition:clip-path 1s cubic-bezier(.7,0,.2,1) var(--d,0ms)}
+.curtain.shown{clip-path:inset(0 0 0 0 round 22px)}
+.tilt{transition:transform .25s ease;transform-style:preserve-3d;will-change:transform}
+.tilt.tilting{transition:transform .08s linear}
+.holo::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--ang),#ffd23f,#2fbf71,#3a7bff,#c86bff,#ffd23f);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s;pointer-events:none;z-index:3}
+.holo:hover::after{opacity:1;animation:holo 3s linear infinite}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes holo{to{--ang:360deg}}
+.spot{position:relative}
+.spot::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(380px circle at var(--sx,-999px) var(--sy,-999px),rgba(58,123,255,.18),transparent 45%);pointer-events:none;z-index:0}
+.pfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.orb{position:absolute;border-radius:50%;filter:blur(40px);pointer-events:none;z-index:0}
+.orb.o1{width:320px;height:320px;background:rgba(58,123,255,.25);left:-80px;top:10%}
+.orb.o2{width:260px;height:260px;background:rgba(47,191,113,.2);right:-60px;bottom:-40px}
+.orb.o3{width:200px;height:200px;background:rgba(255,210,63,.14);right:20%;top:-60px}
+#how,#support{position:relative;overflow:hidden}
+#how>.wrap,#support>.wrap{position:relative;z-index:1}
+/* закреплённый горизонтальный скролл */
+#dests .pin{position:relative}
+#dests .pin>.wrap{width:100%}
+#dests.pinned .pin{position:sticky;top:var(--hh,64px);height:calc(100svh - var(--hh,64px));display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.dtrack{overflow-x:auto;scroll-snap-type:x mandatory;padding:4px max(20px,calc((100vw - 1240px)/2 + 20px)) 18px}
+#dests.pinned .dtrack{overflow:visible;padding-bottom:4px}
+#dest{display:flex!important;gap:16px;width:max-content;will-change:transform}
+#dest .dcard{width:clamp(250px,28vw,360px);min-height:clamp(220px,34svh,340px);scroll-snap-align:start;flex:none}
+.dline{height:3px;background:var(--line);border-radius:3px;margin-top:14px;overflow:hidden;max-width:420px}
+#destBar{height:100%;background:linear-gradient(90deg,#3a7bff,#2fbf71,#ffd23f);transform-origin:0 50%;transform:scaleX(0)}
+#dests:not(.pinned) .dline{display:none}
+/* липкая стеклянная панель */
+.filters{position:sticky;top:var(--hh,64px);z-index:30;transition:padding .3s,border-radius .3s,box-shadow .3s}
+.filters.stuck{background-color:rgba(8,13,26,.72);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);padding:8px 12px;border-radius:0 0 18px 18px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.filters.stuck .field>span{display:none}
+.filters.stuck{flex-wrap:nowrap;overflow-x:auto}
+.filters.stuck .field{width:120px;flex:none}.filters.stuck .field.w{width:160px}
+.filters.stuck .field input,.filters.stuck .field select{min-height:38px}
+.aside{top:calc(var(--hh,64px) + 86px)!important;height:calc(100svh - var(--hh,64px) - 100px)!important}
+/* карточки: зум при скролле, перелистывание наведением, избранное */
+@supports (animation-timeline: view()){.card .ph>img{animation:pz linear both;animation-timeline:view();animation-range:entry 0% exit 100%}@keyframes pz{from{translate:0 -4%;scale:1.08}to{translate:0 4%;scale:1.08}}}
+.card:hover .ph>img.r3d{transform:scale(1.04)}
+.scrub{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;opacity:0;transition:opacity .18s;pointer-events:none}
+.scrub.on{opacity:1}
+.dots{position:absolute;left:10px;right:10px;bottom:8px;display:flex;gap:4px;z-index:3;opacity:0;transition:opacity .2s}
+.card:hover .dots{opacity:1}
+.dots i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.4)}
+.dots i.on{background:#fff}
+.fav{position:absolute;right:10px;top:10px;z-index:4;width:40px;height:40px;border-radius:50%;border:0;background:rgba(5,7,11,.6);display:grid;place-items:center;transition:transform .15s}
+.fav:active{transform:scale(.85)}
+.fav svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;transition:fill .2s,stroke .2s}
+.fav[aria-pressed=true] svg{fill:#ff4f6d;stroke:#ff4f6d}
+.fav.pop svg{animation:heart .5s cubic-bezier(.2,1.6,.4,1)}
+.fav.pop::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #ff4f6d;animation:ring .5s ease-out forwards}
+@keyframes heart{0%{transform:scale(.6)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(1.5);opacity:0}}
+.card.flash{animation:flash 1.2s ease}
+@keyframes flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px var(--acc),0 0 30px rgba(255,210,63,.45)}}
+/* календарь и расчёт */
+.cal{display:grid;gap:8px}
+.calh{display:flex;align-items:center;justify-content:space-between;font-weight:800}
+.calh button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;font-size:13px;text-align:center}
+.calg b{font-size:11px;color:var(--mute);font-weight:700;padding:4px 0}
+.calg button{aspect-ratio:1;border:0;background:transparent;border-radius:10px;font-weight:700;min-width:0;padding:0}
+.calg button:disabled{opacity:.3}
+.calg button.in{background:rgba(255,210,63,.18);border-radius:0}
+.calg button.s,.calg button.e{background:var(--acc);color:#05070b;border-radius:10px}
+.sum{display:grid;gap:6px;font-size:14px}
+.sum div{display:flex;justify-content:space-between;gap:10px}
+.sum .tot{font-weight:800;font-size:17px;border-top:1px solid var(--line);padding-top:8px}
+/* интерактивная планировка */
+.plan{margin-top:14px;border:1px solid var(--line);border-radius:18px;padding:12px;background:rgba(10,16,32,.7);position:relative}
+.plan svg{width:100%;height:auto;display:block}
+.plan rect.r{cursor:pointer;transition:fill .2s}
+.plan rect.r:hover,.plan rect.r.on{fill:rgba(255,210,63,.35)}
+.plan text{font:700 11px Manrope,sans-serif;fill:#eef2f8;pointer-events:none}
+@media(max-width:900px){.blob{display:none}}
+</style>
 <header>
  <div class="wrap">
   <a class="logo" href="#top" aria-label="SpaceRent">
@@ -97,7 +188,7 @@ header nav a:hover{background:#121c36}
  <div class="ghint" data-t="globeHint">Крутите глобус, приближайте — появятся города и объявления</div>
  <div class="wrap hero">
   <div class="box" id="heroBox">
-   <h1 data-t="heroTitle">Жильё на любой точке планеты</h1>
+   <h1 id="heroH1" data-t="heroTitle">Жильё на любой точке планеты</h1>
    <p class="lead" data-t="heroLead">Выберите страну и город или просто опишите, что ищете.</p>
    <form class="sform" id="sform">
     <label class="field">
@@ -130,21 +221,24 @@ header nav a:hover{background:#121c36}
 #stats span{color:var(--mute);font-weight:600;font-size:14px}
 #dests{padding:64px 0 10px}
 #dests .lead{color:var(--mute);margin:10px 0 22px}
-#dest{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+
 .dcard{position:relative;min-height:190px;border-radius:22px;border:1px solid #24356a;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:4px;text-align:left;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,var(--b) 0%,transparent 60%),linear-gradient(200deg,var(--a),#05070b);transition:transform .25s,border-color .25s}
 .dcard::before{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;border:1px solid rgba(255,255,255,.18);box-shadow:0 0 0 22px rgba(255,255,255,.04),0 0 0 48px rgba(255,255,255,.03)}
 .dcard:hover{border-color:var(--acc)}
 .dn2{font-family:Unbounded;font-size:clamp(20px,2.2vw,28px);font-weight:700;color:#fff}
 .dc{font-size:13px;color:#cfe8da;font-weight:600}
 .dp{font-size:14px;font-weight:800;color:#05070b;background:var(--acc);border-radius:999px;padding:3px 10px;margin-top:6px}
-@media(max-width:900px){#dest{grid-template-columns:repeat(2,minmax(0,1fr))}#stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.dcard{min-height:150px}}
+@media(max-width:900px){#stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section aria-label="SpaceRent" id="statsBand" style="border-block:1px solid #1a2440;background:rgba(6,10,20,.6)"><div class="wrap" id="stats"></div></section>
 <section id="dests">
- <div class="wrap">
-  <h2 class="reveal"><span class="ln"><span data-t="destTitle">Популярные направления</span></span></h2>
-  <p class="lead" data-t="destLead">Нажмите на город — глобус и каталог перенесутся туда.</p>
-  <div id="dest"></div>
+ <div class="pin">
+  <div class="wrap">
+   <h2 class="reveal"><span class="ln"><span data-t="destTitle">Популярные направления</span></span></h2>
+   <p class="lead" data-t="destLead">Нажмите на город — глобус и каталог перенесутся туда.</p>
+   <div class="dline"><div id="destBar"></div></div>
+  </div>
+  <div class="dtrack"><div id="dest"></div></div>
  </div>
 </section>
 
@@ -159,12 +253,13 @@ header nav a:hover{background:#121c36}
 @media(max-width:820px){.how{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="how">
+ <i class="orb o1" data-depth=".18"></i><i class="orb o2" data-depth="-.12"></i>
  <div class="wrap">
   <h2 class="reveal"><span class="ln"><span data-t="howTitle">Как это работает</span></span></h2>
   <div class="how">
-   <article><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="#1d4f93"/><path d="M14 24c6-6 12 2 18-2s8 6 10 10" stroke="#2fbf71" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="36" cy="20" r="5" fill="#ffd23f"/></svg><b>01</b><h3 data-t="how1t">Найдите место на глобусе</h3><p data-t="how1d">Покрутите Землю, приблизьте страну и город — объявления появятся прямо на карте.</p></article>
-   <article><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M8 30 28 12l20 18v18H8z" fill="#2fbf71"/><rect x="22" y="34" width="12" height="14" fill="#05070b"/><path d="M28 12 48 30" stroke="#ffd23f" stroke-width="4"/><circle cx="44" cy="14" r="6" fill="#3a7bff"/></svg><b>02</b><h3 data-t="how2t">Осмотрите дом в 3D</h3><p data-t="how2d">Облетите здание, загляните внутрь, переключите день и ночь, посмотрите детали.</p></article>
-   <article><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="12" width="40" height="30" rx="8" fill="#ffd23f"/><path d="M18 42v8l10-8" fill="#ffd23f"/><circle cx="20" cy="27" r="3" fill="#05070b"/><circle cx="28" cy="27" r="3" fill="#05070b"/><circle cx="36" cy="27" r="3" fill="#05070b"/></svg><b>03</b><h3 data-t="how3t">Свяжитесь с хозяином</h3><p data-t="how3d">Цены в вашей валюте, описание на вашем языке, контакт хозяина — в один клик.</p></article>
+   <article class="tilt rv spot"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="#1d4f93"/><path d="M14 24c6-6 12 2 18-2s8 6 10 10" stroke="#2fbf71" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="36" cy="20" r="5" fill="#ffd23f"/></svg><b>01</b><h3 data-t="how1t">Найдите место на глобусе</h3><p data-t="how1d">Покрутите Землю, приблизьте страну и город — объявления появятся прямо на карте.</p></article>
+   <article class="tilt rv spot"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M8 30 28 12l20 18v18H8z" fill="#2fbf71"/><rect x="22" y="34" width="12" height="14" fill="#05070b"/><path d="M28 12 48 30" stroke="#ffd23f" stroke-width="4"/><circle cx="44" cy="14" r="6" fill="#3a7bff"/></svg><b>02</b><h3 data-t="how2t">Осмотрите дом в 3D</h3><p data-t="how2d">Облетите здание, загляните внутрь, переключите день и ночь, посмотрите детали.</p></article>
+   <article class="tilt rv spot"><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="12" width="40" height="30" rx="8" fill="#ffd23f"/><path d="M18 42v8l10-8" fill="#ffd23f"/><circle cx="20" cy="27" r="3" fill="#05070b"/><circle cx="28" cy="27" r="3" fill="#05070b"/><circle cx="36" cy="27" r="3" fill="#05070b"/></svg><b>03</b><h3 data-t="how3t">Свяжитесь с хозяином</h3><p data-t="how3d">Цены в вашей валюте, описание на вашем языке, контакт хозяина — в один клик.</p></article>
   </div>
  </div>
 </section>
@@ -175,6 +270,7 @@ header nav a:hover{background:#121c36}
 .chead h2{margin-right:auto}
 .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:rgba(10,16,32,.85);margin-bottom:12px}
 .filters .field{width:130px}
+#fIn2,#fOut2{min-width:140px}
 .filters .field.w{width:170px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
 .chip{min-height:36px;border-radius:999px;border:1px solid var(--line);background:transparent;padding:0 14px;font-size:14px;font-weight:600}
@@ -218,7 +314,9 @@ header nav a:hover{background:#121c36}
    <h2 class="reveal"><span class="ln"><span data-t="catTitle">Каталог жилья</span></span></h2>
    <span id="count"></span>
   </div>
-  <div class="filters" id="filters">
+  <div class="filters spot" id="filters">
+   <label class="field"><span data-t="checkin">Заезд</span><input type="date" id="fIn2"></label>
+   <label class="field"><span data-t="checkout">Выезд</span><input type="date" id="fOut2"></label>
    <label class="field"><span id="lMin">Цена от</span><input type="number" id="pMin" min="0" inputmode="numeric"></label>
    <label class="field"><span id="lMax">Цена до</span><input type="number" id="pMax" min="0" inputmode="numeric"></label>
    <label class="field w"><span data-t="type">Тип жилья</span><select id="fType"></select></label>
@@ -275,7 +373,7 @@ header nav a:hover{background:#121c36}
  <div class="wrap">
   <h2 class="reveal"><span class="ln"><span data-t="hostTitle1">Сдайте своё жильё</span></span><span class="ln"><span data-t="hostTitle2" style="color:var(--acc)">гостям со всего мира</span></span></h2>
   <div class="hgrid">
-   <div class="panel" id="profile">
+   <div class="panel spot rv" id="profile">
     <h3 data-t="profTitle">Профиль хозяина</h3>
     <div id="profBody"></div>
     <h3 style="margin-top:22px" data-t="myTitle">Мои объявления</h3>
@@ -285,7 +383,7 @@ header nav a:hover{background:#121c36}
      <div class="mine" id="mod"></div>
     </div>
    </div>
-   <div class="panel" id="wizard">
+   <div class="panel spot rv" id="wizard">
     <h3 data-t="wizTitle">Новое объявление</h3>
     <div class="steps" id="steps"></div>
     <div id="w1" class="wstep">
@@ -339,8 +437,9 @@ header nav a:hover{background:#121c36}
 @media(max-width:820px){.sup{grid-template-columns:minmax(0,1fr)}.sup .acts{justify-content:flex-start}}
 </style>
 <section id="support">
+ <i class="orb o3" data-depth=".2"></i><i class="orb o1" data-depth="-.1"></i>
  <div class="wrap">
-  <div class="sup">
+  <div class="sup holo spot rv">
    <div>
     <h2 class="reveal"><span class="ln"><span data-t="sup_title">Техподдержка</span></span></h2>
     <p data-t="sup_text">Есть вопрос по бронированию, объявлению или работе сайта? Напишите нам в Telegram — ответим на русском, узбекском или английском.</p>
@@ -430,6 +529,7 @@ dialog#dlg::backdrop{background:rgba(2,3,8,.8)}
 <script src="globe.js"></script>
 <script src="house3d.js"></script>
 <script src="tour.js"></script>
+<script src="fx.js"></script>
 <script src="app.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>

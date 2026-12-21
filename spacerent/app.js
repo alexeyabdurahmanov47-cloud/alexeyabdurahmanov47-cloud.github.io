@@ -52,7 +52,9 @@ const money = (usd, compact) => fmt(conv(usd), cur, compact);
 // ---------- Состояние ----------
 const today = new Date(); const ds = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const addD = n => { const d = new Date(today); d.setDate(d.getDate() + n); return ds(d); };
-const S = {cc: CODES.includes(guessCC) ? guessCC : 'UZ', city: -1, type: '', rooms: 0, rating: 0, pmin: null, pmax: null, guests: 2, am: new Set(), only3d: false, sort: 'rating', ai: null, area: null, page: 1};
+let FAV = new Set(); try { FAV = new Set(JSON.parse(store.get('fav') || '[]')); } catch (e) {}
+const saveFav = () => store.set('fav', JSON.stringify([...FAV]));
+const S = {favOnly: false, cc: CODES.includes(guessCC) ? guessCC : 'UZ', city: -1, type: '', rooms: 0, rating: 0, pmin: null, pmax: null, guests: 2, am: new Set(), only3d: false, sort: 'rating', ai: null, area: null, page: 1};
 let hostL = []; // объявления хозяев (из базы)
 
 const allListings = () => LISTINGS.concat(hostL.filter(l => l.status === 'approved' || l.host === meId));
@@ -77,7 +79,8 @@ let note = '';
 function results() {
  note = '';
  let R;
- if (S.ai) R = S.ai.map(byId).filter(Boolean);
+ if (S.favOnly) R = allListings().filter(l => FAV.has(l.id) && baseOk(l));
+ else if (S.ai) R = S.ai.map(byId).filter(Boolean);
  else {
   const all = allListings().filter(baseOk);
   R = all.filter(l => l.cc === S.cc);
@@ -125,7 +128,15 @@ const heroG = new Globe($('globe'), {auto: true, rot: [-64, -28], k: 1, cx: () =
  onCity: c => { setCountry(c.cc, false); setCity(c.i, true); },
  onPin: l => openListing(l)});
 const mapG = new Globe($('map'), {rot: [-64, -28], k: 1, stars: false, fill: .9, pinK: 0, pulse: true, name: fname, price: priceFn, cities: () => cityPts,
- onPin: l => openListing(l), onCountry: f => { if (CODES.includes(f.props.cc)) setCountry(f.props.cc, true); }, onCity: c => { setCountry(c.cc, false); setCity(c.i, true); }});
+ onPin: l => pinToCard(l), onCountry: f => { if (CODES.includes(f.props.cc)) setCountry(f.props.cc, true); }, onCity: c => { setCountry(c.cc, false); setCity(c.i, true); }});
+function pinToCard(l) {
+ if (innerWidth < 900 || mapG.active === l) return openListing(l);
+ const i = cur_R.indexOf(l); if (i < 0) return openListing(l);
+ if (i >= S.page * 24) { S.page = Math.ceil((i + 1) / 24); render(true); }
+ const el = document.querySelector(`#list .card[data-id="${CSS.escape(l.id)}"]`); if (!el) return openListing(l);
+ el.scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth', block: 'center'});
+ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setActive(l.id);
+}
 const pickG = new Globe($('pickMap'), {rot: [-64, -28], k: 1, stars: false, fill: .9, pinK: 99999, scale: true, name: fname, price: priceFn, cities: () => cityPts,
  onPoint: ll => { W.lat = ll[1]; W.lon = ll[0]; pickG.mark = [ll[0], ll[1]]; pickG.dirty = true; $('hPt').textContent = t('pt', {a: ll[1].toFixed(5), b: ll[0].toFixed(5)}); }});
 $('zIn').onclick = () => heroG.zoomBy(1.8); $('zOut').onclick = () => heroG.zoomBy(1 / 1.8);
@@ -158,6 +169,10 @@ function setCity(i, anim) { S.city = +i; S.ai = null; S.area = null; $('fCity').
 $('fCountry').onchange = e => setCountry(e.target.value, true);
 $('fCity').onchange = e => setCity(e.target.value, true);
 $('fIn').value = addD(7); $('fOut').value = addD(10); $('fIn').min = ds(today);
+const syncDates = (from, to) => { $(to[0]).value = $(from[0]).value; $(to[1]).value = $(from[1]).value; };
+syncDates(['fIn', 'fOut'], ['fIn2', 'fOut2']); $('fIn2').min = ds(today);
+['fIn', 'fOut'].forEach(i => $(i).addEventListener('change', () => syncDates(['fIn', 'fOut'], ['fIn2', 'fOut2'])));
+['fIn2', 'fOut2'].forEach(i => $(i).addEventListener('change', () => { syncDates(['fIn2', 'fOut2'], ['fIn', 'fOut']); render(); }));
 $('fGuests').oninput = e => { S.guests = Math.max(1, +e.target.value || 1); render(); };
 $('sform').onsubmit = e => { e.preventDefault(); S.ai = null; render(); focusMaps(true); $('catalog').scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth'}); };
 
@@ -167,9 +182,9 @@ function fillFilters() {
  $('fSort').innerHTML = [['rating', 'sRating'], ['cheap', 'sCheap'], ['exp', 'sExp'], ['near', 'sNear'], ['new', 'sNew']].map(([v, k]) => `<option value="${v}">${esc(t(k))}</option>`).join(''); $('fSort').value = S.sort;
  const sym = fmt(0).replace(/[\d\s.,]/g, '') || cur;
  $('lMin').textContent = t('priceFrom') + ', ' + sym; $('lMax').textContent = t('priceTo') + ', ' + sym;
- $('chips').innerHTML = AMEN.map(a => `<button type="button" class="chip" data-a="${a}" aria-pressed="${S.am.has(a)}">${esc(t('a_' + a))}</button>`).join('') + `<button type="button" class="chip" data-a="3d" aria-pressed="${S.only3d}">${esc(t('only3d'))}</button>`;
+ $('chips').innerHTML = AMEN.map(a => `<button type="button" class="chip" data-a="${a}" aria-pressed="${S.am.has(a)}">${esc(t('a_' + a))}</button>`).join('') + `<button type="button" class="chip" data-a="3d" aria-pressed="${S.only3d}">${esc(t('only3d'))}</button><button type="button" class="chip" data-a="fav" aria-pressed="${S.favOnly}">♥ ${esc(t('favs'))} <span id="favN">${FAV.size || ''}</span></button>`;
 }
-$('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const a = b.dataset.a; if (a === '3d') S.only3d = !S.only3d; else S.am.has(a) ? S.am.delete(a) : S.am.add(a); b.setAttribute('aria-pressed', a === '3d' ? S.only3d : S.am.has(a)); S.page = 1; render(); };
+$('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const a = b.dataset.a; if (a === 'fav') { S.favOnly = !S.favOnly; b.setAttribute('aria-pressed', S.favOnly); S.page = 1; render(); return; } if (a === '3d') S.only3d = !S.only3d; else S.am.has(a) ? S.am.delete(a) : S.am.add(a); b.setAttribute('aria-pressed', a === '3d' ? S.only3d : S.am.has(a)); S.page = 1; render(); };
 $('fType').onchange = e => { S.type = e.target.value; render(); };
 $('fRooms').onchange = e => { S.rooms = +e.target.value; render(); };
 $('fRating').onchange = e => { S.rating = +e.target.value; render(); };
@@ -194,7 +209,7 @@ function card(l) {
  const tags = (l.demo ? '' : `<span class="tag host">${esc(t('hostBadge'))}</span>`) + (l.has3d || l.tour ? `<span class="tag t3d">${esc(t('d3'))}</span>` : '') + (l.status === 'pending' ? `<span class="tag">${esc(t('pending'))}</span>` : '');
  const rate = l.rating ? `★ ${l.rating.toFixed(1)}` : '';
  const d = l._d && l._show ? `<span>${esc(t('km', {d: l._d < 10 ? l._d.toFixed(1) : Math.round(l._d)}))}</span>` : '';
- return `<article class="card" tabindex="0" role="button" data-id="${esc(l.id)}" aria-label="${esc(lTitle(l))}"><div class="ph${l.demo || l.photos?.length ? ' skel' : ''}">${l.demo ? `<img class="r3d" alt="${esc(lTitle(l))}" data-r="${esc(l.id)}">` : photoHTML(l)}<div class="tags">${tags}</div></div><div class="cb"><h3>${esc(lTitle(l))}</h3><div class="loc">${esc(lCity(l))}, ${esc(cname(l.cc))} · ${esc(t('roomsF', {n: l.rooms}))} · ${esc(t('guestsF', {n: l.guests}))}</div><div class="loc">${d}</div><div class="row"><span class="price">${esc(money(l.usd))} <small>${esc(t('perNight'))}</small></span><span class="rate">${esc(rate)}</span></div></div></article>`;
+ return `<article class="card" tabindex="0" role="button" data-id="${esc(l.id)}" aria-label="${esc(lTitle(l))}"><div class="ph${(l.demo && !House3D.cached(l.id)) || (!l.demo && l.photos?.length) ? ' skel' : ''}">${l.demo ? (House3D.cached(l.id) ? `<img class="r3d ok" alt="${esc(lTitle(l))}" data-r="${esc(l.id)}" src="${House3D.cached(l.id)}">` : `<img class="r3d" alt="${esc(lTitle(l))}" data-r="${esc(l.id)}">`) + '<img class="scrub" alt=""><div class="dots"><i class="on"></i><i></i><i></i><i></i></div>' : photoHTML(l)}<div class="tags">${tags}</div><button type="button" class="fav" aria-label="${esc(t('favAdd'))}" aria-pressed="${FAV.has(l.id)}"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3.3 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg></button></div><div class="cb"><h3>${esc(lTitle(l))}</h3><div class="loc">${esc(lCity(l))}, ${esc(cname(l.cc))} · ${esc(t('roomsF', {n: l.rooms}))} · ${esc(t('guestsF', {n: l.guests}))}</div><div class="loc">${d}</div><div class="row"><span class="price">${esc(money(l.usd))} <small>${esc(t('perNight'))}</small></span><span class="rate">${esc(rate)}</span></div></div></article>`;
 }
 let cur_R = [], io;
 function render(append) {
@@ -202,7 +217,10 @@ function render(append) {
  const R = cur_R = results(), per = 24, shown = R.slice(0, S.page * per);
  const place = S.city >= 0 ? cityName(CITIES[S.city]) : cname(S.cc);
  $('count').innerHTML = esc(S.ai ? t('found', {n: R.length}) : t('foundIn', {p: place, n: R.length})) + (note ? ` <span class="note">· ${esc(note)}</span>` : '') + (S.ai ? ` <button class="btn small ghost" id="aiClr">${esc(t('aiReset'))}</button>` : '') + (S.area ? ` <button class="btn small ghost" id="areaClr">× ${esc(t('searchArea'))}</button>` : '');
+ const first = new Map(), hadCards = !!document.querySelector('#list .card[data-id]');
+ if (!RM.matches && hadCards) document.querySelectorAll('#list .card[data-id]').forEach(c => first.set(c.dataset.id, c.getBoundingClientRect()));
  $('list').innerHTML = shown.length ? shown.map(card).join('') : `<div class="empty">${esc(t('nothing'))}</div>`;
+ if (!RM.matches) { let k = 0; document.querySelectorAll('#list .card[data-id]').forEach(c => { const r0 = first.get(c.dataset.id); if (r0) { const r1 = c.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top; if (dx || dy) c.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: 'none'}], {duration: 520, easing: 'cubic-bezier(.2,.7,.1,1)'}); } else if (!append || k < 24) { const r1 = c.getBoundingClientRect(); if (r1.top < innerHeight && r1.bottom > 0) c.animate([{opacity: 0, transform: 'translateY(26px) scale(.96)'}, {opacity: 1, transform: 'none'}], {duration: 520, delay: Math.min(k++, 10) * 60, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards'}); } }); }
  $('more').hidden = shown.length >= R.length;
  mapG.points = R; heroG.points = allListings(); mapG.dirty = heroG.dirty = true;
  if ($('aiClr')) $('aiClr').onclick = () => { S.ai = null; $('aiOut').textContent = ''; render(); };
@@ -220,15 +238,27 @@ function hydrate() {
 function watchCards() {
  if (!RM.matches && matchMedia('(hover: hover)').matches) document.querySelectorAll('#list .card').forEach(c => {
   const l = byId(c.dataset.id); if (!l?.demo) return;
-  c.addEventListener('mouseenter', () => House3D.hover(c.querySelector('.ph'), l));
-  c.addEventListener('mouseleave', () => House3D.unhover());
+  const ph = c.querySelector('.ph'), sc = ph.querySelector('.scrub'), dots = ph.querySelectorAll('.dots i');
+  let shots = null, zone = 0;
+  c.addEventListener('mouseenter', () => { House3D.hover(ph, l); if (!shots) shots = House3D.roomShots(l).catch(() => null); });
+  c.addEventListener('mouseleave', () => { House3D.unhover(); zone = 0; sc.classList.remove('on'); dots.forEach((d, i) => d.classList.toggle('on', i === 0)); });
+  ph.addEventListener('mousemove', e => {
+   const r = ph.getBoundingClientRect(), z = Math.min(3, Math.floor((e.clientX - r.left) / r.width * 4));
+   if (z === zone) return; zone = z; dots.forEach((d, i) => d.classList.toggle('on', i === z));
+   if (z === 0) { sc.classList.remove('on'); return; }
+   shots?.then(a => { if (zone !== z) return; const u = a && a[z - 1]; if (u) { sc.src = u; sc.classList.add('on'); } else { sc.classList.remove('on'); } });
+  });
  });
  io?.disconnect();
  io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) setActive(e.target.dataset.id); }, {rootMargin: '-45% 0px -45% 0px'});
  document.querySelectorAll('#list .card').forEach(c => io.observe(c));
 }
 function setActive(id) { document.querySelectorAll('#list .card.on').forEach(c => c.classList.remove('on')); const el = document.querySelector(`#list .card[data-id="${CSS.escape(id)}"]`); el?.classList.add('on'); mapG.setActive(byId(id) || null); }
-$('list').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openListing(byId(c.dataset.id), c); });
+$('list').addEventListener('click', e => {
+ const f = e.target.closest('.fav');
+ if (f) { e.stopPropagation(); const id = f.closest('.card').dataset.id; FAV.has(id) ? FAV.delete(id) : FAV.add(id); saveFav(); f.setAttribute('aria-pressed', FAV.has(id)); f.classList.remove('pop'); void f.offsetWidth; if (FAV.has(id)) f.classList.add('pop'); haptic(); if ($('favN')) $('favN').textContent = FAV.size || ''; if (S.favOnly) render(); return; }
+ const c = e.target.closest('.card'); if (c) openListing(byId(c.dataset.id), c);
+});
 $('list').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('card')) { e.preventDefault(); openListing(byId(e.target.dataset.id), e.target); } });
 $('list').addEventListener('pointerover', e => { const c = e.target.closest('.card'); if (c) setActive(c.dataset.id); });
 addEventListener('claude:export', e => e.detail?.setRows?.('#list', cur_R.map(l => ({Title: lTitle(l), City: lCity(l), Country: cname(l.cc), Type: t('t_' + l.type), Rooms: l.rooms, Guests: l.guests, Price: money(l.usd), Rating: l.rating || '', Source: l.demo ? t('srcDemo') : t('srcHost')}))));
@@ -244,8 +274,9 @@ function openListing(l, cardEl) {
  const ph = cardEl?.querySelector('.ph');
  if (document.startViewTransition && ph && !RM.matches) {
   ph.style.viewTransitionName = 'lst';
-  const tr = document.startViewTransition(() => { ph.style.viewTransitionName = ''; go(); const g = $('gal')?.firstElementChild; if (g) g.style.viewTransitionName = 'lst'; });
-  tr.finished.finally(() => { const g = $('gal')?.firstElementChild; if (g) g.style.viewTransitionName = ''; });
+  const tgt = () => l.demo ? $('v3') : $('gal')?.firstElementChild;
+  const tr = document.startViewTransition(() => { ph.style.viewTransitionName = ''; go(); const g = tgt(); if (g) g.style.viewTransitionName = 'lst'; });
+  tr.finished.finally(() => { const g = tgt(); if (g) g.style.viewTransitionName = ''; });
  } else go();
 }
 function closeDlg() { if (dlg.open) dlg.close(); }
@@ -259,7 +290,7 @@ function fillDialog(l) {
  const upd = l.demo ? new Date(today - l.age * 864e5) : new Date(l.created || Date.now());
  const am = l.am.map(a => `<span>${esc(t('a_' + a))}</span>`).join('');
  const ratesOpts = Object.keys(RATES).map(c => `<option value="${c}"${c === cur ? ' selected' : ''}>${c}</option>`).join('');
- const viewer = l.demo ? `<div id="v3"><img id="ext" class="vposter" alt="${esc(lTitle(l))}"><div class="vtop"><button id="vOut" aria-pressed="true">${esc(t('v_out'))}</button><button id="vIn">${esc(t('v_in'))}</button><button id="vPlan" hidden>${esc(t('v_plan'))}</button></div><div class="vrooms" id="vRooms" hidden></div><div class="vcard" id="vCard" hidden aria-live="polite"></div><div class="vload" id="vLoad">${esc(t('v_load'))}</div><div class="vhint">${esc(t('v_hint'))}</div></div>` : '';
+ const viewer = l.demo ? `<div id="v3"><img id="ext" class="vposter${House3D.cached(l.id) ? ' ok' : ''}" alt="${esc(lTitle(l))}"${House3D.cached(l.id) ? ` src="${House3D.cached(l.id)}"` : ''}><div class="vtop"><button id="vOut" aria-pressed="true">${esc(t('v_out'))}</button><button id="vIn">${esc(t('v_in'))}</button><button id="vPlan" hidden>${esc(t('v_plan'))}</button></div><div class="vrooms" id="vRooms" hidden></div><div class="vcard" id="vCard" hidden aria-live="polite"></div><div class="vload" id="vLoad">${esc(t('v_load'))}</div><div class="vhint">${esc(t('v_hint'))}</div></div>` : '';
  $('dl').innerHTML = `<div class="dtop"><button class="xbtn" id="dX" aria-label="Закрыть">×</button>${viewer}<div class="gal" id="gal"${l.demo ? ' hidden' : ''}>${slides}</div>${n > 1 ? `<div class="gnav" id="gNav"${l.demo ? ' hidden' : ''}><button id="gP" aria-label="←">‹</button><button id="gN" aria-label="→">›</button></div>` : ''}</div>
  <div class="dbody"><div>
   ${l.demo ? '' : `<div><span class="tag host">${esc(t('hostBadge'))}</span></div>`}
@@ -268,6 +299,7 @@ function fillDialog(l) {
   <div class="facts"><span>${esc(t('t_' + l.type))}</span><span>${esc(t('roomsF', {n: l.rooms}))}</span><span>${esc(t('guestsF', {n: l.guests}))}</span><span>${esc(t('area2', {n: l.area}))}</span>${l.demo && (l.type === 'house' || l.type === 'villa') ? `<span>${esc(t('plotF', {n: plotN(l), m: plotN(l) * 100}))}</span>` : ''}${l.rating ? `<span>★ ${l.rating.toFixed(1)} · ${l.reviews}</span>` : ''}${l.minN > 1 ? `<span>${esc(t('minNF', {n: l.minN}))}</span>` : ''}</div>
   ${l.desc ? `<p style="white-space:pre-line">${esc(l.desc)}</p>` : ''}
   <div class="facts">${am}</div>
+  ${l.demo ? `<div class="plan tilt" id="plan" hidden><strong>${esc(t('planTitle'))}</strong><div class="note">${esc(t('planHint'))}</div><svg id="planSvg" role="img" aria-label="${esc(t('planTitle'))}"></svg></div>` : ''}
   <label class="dn">${esc(t('dayNight'))} ☀<input type="range" id="dn" min="0" max="1" step=".01" value="0">☾</label>
   ${l.demo ? `<p class="note">${esc(t('tourDemo'))}</p>` : ''}
   ${l.tour ? `<a class="btn ghost" href="${esc(l.tour)}" target="_blank" rel="noopener">${esc(t('extTour'))}</a>` : ''}
@@ -276,7 +308,8 @@ function fillDialog(l) {
  <aside class="book">
   <div class="price" style="font-size:26px">${esc(money(l.usd))} <small>${esc(t('perNight'))}</small></div>
   ${!l.demo && l.cur && l.cur !== cur ? `<div class="note">${esc(fmt(l.price, l.cur))} · ${esc(t('rateNote'))}</div>` : `<div class="note">${esc(t('rateNote'))}</div>`}
-  <div class="note" id="tot"></div>
+  <div class="cal" id="cal"></div>
+  <div class="sum" id="sum" aria-live="polite"></div>
   <button class="btn mag" id="bk">${esc(t('book'))}</button>
   <div class="note" id="bkMsg" aria-live="polite"></div>
   <button class="btn ghost mag" id="onMap">${esc(t('showMap'))}</button>
@@ -286,13 +319,58 @@ function fillDialog(l) {
  const gal = $('gal');
  if ($('gN')) { $('gN').onclick = () => gal.scrollBy({left: gal.clientWidth, behavior: 'smooth'}); $('gP').onclick = () => gal.scrollBy({left: -gal.clientWidth, behavior: 'smooth'}); }
  gal.tabIndex = 0; gal.onkeydown = e => { if (e.key === 'ArrowRight') gal.scrollBy({left: gal.clientWidth}); if (e.key === 'ArrowLeft') gal.scrollBy({left: -gal.clientWidth}); };
- const tot = () => { const k = nights(); $('tot').textContent = t('total', {n: k, p: money(l.usd * k)}); }; tot();
+ calendar(l);
  const cv = () => { const a = +$('cvA').value || 0, from = $('cvC').value; $('cvR').textContent = `${fmt(a, from)} ≈ ${fmt(a / RATES[from] * RATES[cur])}`; };
  $('cvA').oninput = cv; $('cvC').onchange = cv; cv();
  $('dn').oninput = e => { const v = +e.target.value; gal.style.setProperty('--n', v); gal.querySelectorAll('.nightsky').forEach(x => x.setAttribute('opacity', v * .95)); gal.querySelectorAll('.glow').forEach(x => x.setAttribute('opacity', v * .85)); Tour.cur?.night(v); };
  $('bk').onclick = () => { $('bkMsg').textContent = l.demo ? t('bookDemo') : t('bookNote') + (host?.contact ? ' ' + t('contactHost', {c: host.contact}) : ''); };
  $('onMap').onclick = () => { dlg.close(); $('catalog').scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth'}); if (innerWidth < 900) $('tMap').click(); mapG.setActive(l); mapG.fly(l.lon, l.lat, Math.min(900, mapG.W * 6371 / (8 * mapG.R))); };
  if (l.demo) startViewer(l);
+}
+// Календарь с диапазоном и расчётом стоимости
+function countTo(el, to) {
+ const from = +el.dataset.v || 0; el.dataset.v = to;
+ if (RM.matches) { el.textContent = money(to); return; }
+ const t0 = performance.now(); const step = n => { const p = Math.min(1, (n - t0) / 450), e = 1 - Math.pow(1 - p, 3); el.textContent = money(from + (to - from) * e); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+}
+function calendar(l) {
+ const box = $('cal'), sum = $('sum'); if (!box) return;
+ const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+ let s = parse($('fIn').value), e = parse($('fOut').value); if (e <= s) { e = new Date(s); e.setDate(e.getDate() + 1); }
+ let view = new Date(s.getFullYear(), s.getMonth(), 1);
+ const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+ const wk = Array.from({length: 7}, (_, i) => new Intl.DateTimeFormat(LOC[lang], {weekday: 'short'}).format(new Date(2024, 0, 1 + i)));
+ sum.innerHTML = `<div><span id="sN"></span><b id="sA"></b></div><div><span>${esc(t('clean'))}</span><b id="sC"></b></div><div class="tot"><span>${esc(t('totalPay'))}</span><b id="sT"></b></div><div class="note"><span>${esc(t('deposit'))}</span><b id="sD"></b></div><div class="note">${esc(t('calcNote'))}</div>`;
+ const upd = () => {
+  const n = e ? Math.max(1, Math.round((e - s) / 864e5)) : 0, clean = Math.round(l.usd * .3 + 6);
+  $('sN').textContent = e ? t('nightsX', {n, p: money(l.usd)}) : t('pickDates');
+  countTo($('sA'), l.usd * n); countTo($('sC'), e ? clean : 0); countTo($('sT'), e ? l.usd * n + clean : 0); countTo($('sD'), l.usd);
+  if (e) { $('fIn').value = ds(s); $('fOut').value = ds(e); syncDates(['fIn', 'fOut'], ['fIn2', 'fOut2']); }
+ };
+ const draw = () => {
+  const y = view.getFullYear(), m = view.getMonth(), first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+  let cells = ''; for (let i = 0; i < first; i++) cells += '<span></span>';
+  for (let d = 1; d <= days; d++) { const dt = new Date(y, m, d), k = ds(dt), cls = +dt === +s ? 's' : e && +dt === +e ? 'e' : e && dt > s && dt < e ? 'in' : ''; cells += `<button type="button" data-d="${k}" class="${cls}"${dt < t0 ? ' disabled' : ''}>${d}</button>`; }
+  box.innerHTML = `<div class="calh"><button type="button" id="cP" aria-label="‹">‹</button><span>${esc(new Intl.DateTimeFormat(LOC[lang], {month: 'long', year: 'numeric'}).format(view))}</span><button type="button" id="cN" aria-label="›">›</button></div><div class="calg">${wk.map(w => `<b>${esc(w)}</b>`).join('')}${cells}</div>`;
+  $('cP').onclick = () => { view = new Date(y, m - 1, 1); draw(); }; $('cN').onclick = () => { view = new Date(y, m + 1, 1); draw(); };
+ };
+ box.onclick = ev => {
+  const b = ev.target.closest('button[data-d]'); if (!b) return; const d = parse(b.dataset.d);
+  if (!s || e) { s = d; e = null; } else if (d <= s) { s = d; } else { e = d; const mn = l.minN || 1; if ((e - s) / 864e5 < mn) { e = new Date(s); e.setDate(e.getDate() + mn); } }
+  haptic(); draw(); upd();
+ };
+ draw(); upd();
+}
+// Интерактивная планировка с наклоном
+function drawPlan(tr) {
+ const svg = $('planSvg'); if (!svg) return;
+ const R = tr.rooms, W = tr.intr.W, D = tr.intr.D, pad = .3;
+ svg.setAttribute('viewBox', `${-W / 2 - pad} ${-D - pad} ${W + pad * 2} ${D * 2 + pad * 2}`);
+ const cnt = {}, tot = {}; R.forEach(x => tot[x.k] = (tot[x.k] || 0) + 1);
+ svg.innerHTML = R.map((x, i) => { cnt[x.k] = (cnt[x.k] || 0) + 1; const nm = t('rm_' + x.k) + (tot[x.k] > 1 ? ' ' + cnt[x.k] : ''); const fs = Math.min(.5, x.w / Math.max(4, nm.length) * 1.6);
+  return `<rect class="r" data-i="${i}" x="${x.x0}" y="${x.z0}" width="${x.w}" height="${D}" fill="${x.k === 'terrace' || x.k === 'balcony' ? 'rgba(47,191,113,.18)' : 'rgba(58,123,255,.12)'}" stroke="#9aa6c2" stroke-width=".06"/><text x="${x.cx}" y="${x.cz - .1}" text-anchor="middle" style="font-size:${fs}px">${esc(nm)}</text><text x="${x.cx}" y="${x.cz + fs}" text-anchor="middle" style="font-size:${fs * .8}px;fill:#ffd23f">${x.area} m²</text>`; }).join('');
+ svg.onclick = e => { const r = e.target.closest('rect.r'); if (!r) return; tr.room(+r.dataset.i); $('dl').scrollTo({top: 0, behavior: RM.matches ? 'auto' : 'smooth'}); };
+ $('plan').hidden = false;
 }
 // 3D-осмотр: подлёт, вход, план, комнаты, карточка комнаты
 async function startViewer(l) {
@@ -305,6 +383,7 @@ async function startViewer(l) {
   mode: m => { $('vOut').setAttribute('aria-pressed', m === 'ext'); $('vIn').hidden = m !== 'ext'; $('vPlan').hidden = m === 'ext'; $('vPlan').setAttribute('aria-pressed', m === 'plan'); $('vRooms').hidden = m === 'ext'; },
   room: x => {
    const c = $('vCard'); document.querySelectorAll('#vRooms button').forEach(b => b.setAttribute('aria-pressed', x ? +b.dataset.i === Tour.cur?.rooms.indexOf(x) : false));
+   document.querySelectorAll('#planSvg rect.r').forEach(r => r.classList.toggle('on', !!x && +r.dataset.i === Tour.cur?.rooms.indexOf(x)));
    if (!x) { c.hidden = true; return; }
    const i = Tour.cur.rooms.indexOf(x);
    c.innerHTML = `<h3>${esc(label[i] || t('rm_' + x.k))}</h3><div class="va">${esc(t('area2', {n: x.area}))}</div><b>${esc(t('v_why'))}</b><p>${esc(t('rd_' + x.k))}</p><b>${esc(t('v_what'))}</b><ul>${t('rf_' + x.k).split('|').map(f => `<li>${esc(f)}</li>`).join('')}</ul>`;
@@ -321,6 +400,7 @@ async function startViewer(l) {
   $('vOut').onclick = () => { fade(); tr.exterior(); };
   $('vIn').onclick = () => { fade(); tr.plan(); };
   $('vPlan').onclick = () => tr.plan();
+  drawPlan(tr);
  } catch (e) {
   if (!$('v3')) return; box.hidden = true; $('gal').hidden = false; if ($('gNav')) $('gNav').hidden = false;
  }
@@ -507,6 +587,7 @@ function applyLang() {
  fillCountrySel($('fCountry'), S.cc); fillCitySel($('fCity'), S.cc, S.city);
  wizInit(); renderProfile(); renderMine(); renderMod(); render(); renderDest(); setupSupport();
  [heroG, mapG, pickG].forEach(g => { g.ver++; g.dirty = true; });
+ if (window.FX) { FX.split($('heroH1')); requestAnimationFrame(() => { FX.watch(); FX.pinSetup(); }); }
 }
 $('lang').onchange = e => { lang = e.target.value; store.set('lang', lang); applyLang(); };
 $('cur').onchange = e => { const old = cur; cur = e.target.value; store.set('cur', cur); if (S.pmin != null) { S.pmin = Math.round(S.pmin / RATES[old] * RATES[cur]); $('pMin').value = S.pmin; } if (S.pmax != null) { S.pmax = Math.round(S.pmax / RATES[old] * RATES[cur]); $('pMax').value = S.pmax; } fillFilters(); render(); renderDest(); };
@@ -535,9 +616,10 @@ const DEST = ['Tashkent', 'Samarkand', 'Istanbul', 'Dubai', 'Tbilisi', 'Bali (De
 const DCOL = [['#0d1f45', '#3a7bff'], ['#0e2a1c', '#2fbf71'], ['#2a2208', '#ffd23f'], ['#0d1f45', '#5fa3ff'], ['#0e2a1c', '#5fd39a'], ['#2a2208', '#ffb83f'], ['#0d1f45', '#2fbf71'], ['#13132a', '#ffd23f']];
 function renderDest() {
  const all = allListings();
- $('stats').innerHTML = [[CODES.length, 'statC'], [CITIES.length, 'statCi'], [all.length, 'statL'], [CURS.length, 'statCur']].map(([n, k]) => `<div><b>${n.toLocaleString(LOC[lang])}</b><span>${esc(t(k))}</span></div>`).join('');
+ $('stats').innerHTML = [[CODES.length, 'statC'], [CITIES.length, 'statCi'], [all.length, 'statL'], [CURS.length, 'statCur']].map(([n, k]) => `<div class="rv"><b data-n="${n}">${n.toLocaleString(LOC[lang])}</b><span>${esc(t(k))}</span></div>`).join('');
+ requestAnimationFrame(() => window.FX && (FX.watch(), FX.pinSetup()));
  $('dest').innerHTML = DEST.map((en, i) => { const c = CITIES.find(c => c.en === en); if (!c) return ''; const L = all.filter(l => l.city === c.i); const min = L.reduce((m, l) => Math.min(m, l.usd), Infinity);
-  return `<button class="dcard mag" data-c="${c.i}" style="--a:${DCOL[i][0]};--b:${DCOL[i][1]}"><span class="dn2">${esc(cityName(c))}</span><span class="dc">${esc(cname(c.cc))} · ${esc(t('found', {n: L.length}))}</span>${isFinite(min) ? `<span class="dp">${esc(t('fromP', {p: money(min)}))}</span>` : ''}</button>`; }).join('');
+  return `<button class="dcard tilt holo curtain" data-c="${c.i}" style="--a:${DCOL[i][0]};--b:${DCOL[i][1]}"><span class="dn2">${esc(cityName(c))}</span><span class="dc">${esc(cname(c.cc))} · ${esc(t('found', {n: L.length}))}</span>${isFinite(min) ? `<span class="dp">${esc(t('fromP', {p: money(min)}))}</span>` : ''}</button>`; }).join('');
 }
 $('dest').onclick = e => { const b = e.target.closest('.dcard'); if (!b) return; const c = CITIES[+b.dataset.c]; setCountry(c.cc, false); setCity(c.i, true); $('catalog').scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth'}); };
 

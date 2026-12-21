@@ -282,10 +282,10 @@ class Globe {
    const on = act && g.items.includes(act);
    const bounce = on && !RM.matches ? Math.abs(Math.sin(t / 170)) * 7 : 0;
    const label = n === 1 ? this.o.price(g.items[0]) : n + ' · ' + this.o.price(g.items.reduce((m, x) => x.usd < m.usd ? x : m, g.items[0]), true);
-   ctx.font = `800 ${n === 1 ? 13 : 12}px Manrope,sans-serif`;
-   const w = ctx.measureText(label).width + 18, h = 26, x = g.x - w / 2, y = g.y - h - 6 - bounce;
+   ctx.font = `800 ${on ? 15 : n === 1 ? 13 : 12}px Manrope,sans-serif`;
+   const w = ctx.measureText(label).width + (on ? 24 : 18), h = on ? 32 : 26, x = g.x - w / 2, y = g.y - h - 6 - bounce;
    ctx.fillStyle = on ? '#ffd23f' : n === 1 ? '#ffffff' : '#cfe0ff';
-   ctx.beginPath(); ctx.roundRect(x, y, w, h, 13); ctx.fill();
+   if (on) { ctx.shadowColor = 'rgba(255,210,63,.7)'; ctx.shadowBlur = 16; } ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill(); ctx.shadowBlur = 0;
    ctx.beginPath(); ctx.moveTo(g.x - 5, y + h - 1); ctx.lineTo(g.x, y + h + 6); ctx.lineTo(g.x + 5, y + h - 1); ctx.fill();
    ctx.fillStyle = '#05070b'; ctx.fillText(label, g.x, y + h / 2 + .5);
    this.pins.push({x0: x, x1: x + w, y0: y, y1: y + h + 6, items: g.items, lon: g.lon, lat: g.lat});

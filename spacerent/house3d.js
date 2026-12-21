@@ -247,21 +247,41 @@ function build(L) {
 function dispose(scene) { scene.traverse(o => { o.geometry?.dispose(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach(x => { x.map?.dispose(); x.dispose(); }); }); scene.background?.dispose?.(); }
 
 // ---------- Очередь статичных рендеров ----------
+const done = new Map(), shotCache = new Map();
 function thumb(L) {
  if (cache.has(L.id)) return cache.get(L.id);
- const p = new Promise((res, rej) => queue.push({L, res, rej}));
+ const p = new Promise((res, rej) => queue.push({key: L.id, res, rej, run: async () => {
+  const {scene, cam} = build(L); ren.render(scene, cam);
+  const blob = await new Promise(r => ren.domElement.toBlob(r, 'image/jpeg', .86)); dispose(scene);
+  const u = URL.createObjectURL(blob); done.set(L.id, u); return u;
+ }}));
  cache.set(L.id, p); pump(); return p;
+}
+// Снимки трёх комнат для быстрого превью (по наведению)
+function roomShots(L) {
+ if (shotCache.has(L.id)) return shotCache.get(L.id);
+ const p = new Promise((res, rej) => queue.unshift({key: 's' + L.id, res, rej, run: async () => {
+  const I = Tour.buildInterior(L), indoor = I.rooms.filter(x => x.k !== 'hall' && x.k !== 'terrace' && x.k !== 'balcony' && x.k !== 'bath');
+  const pref = ['living', 'studio', 'bedroom', 'kitchen', 'dining', 'office'];
+  indoor.sort((a, b) => pref.indexOf(a.k) - pref.indexOf(b.k));
+  const pickR = [...new Map(indoor.map(x => [x.k, x])).values()].slice(0, 3);
+  while (pickR.length < 3 && indoor.length) pickR.push(indoor[pickR.length % indoor.length]);
+  const cam = new T.PerspectiveCamera(70, RW / RH, .05, 100), out = [];
+  for (const x of pickR) {
+   cam.position.set(x.cx - x.w * .38, 1.6, x.cz - x.o * x.d * .38); cam.lookAt(x.cx + x.w * .2, .9, x.cz + x.o * x.d * .2);
+   ren.render(I.scene, cam);
+   const blob = await new Promise(r => ren.domElement.toBlob(r, 'image/jpeg', .84)); out.push(URL.createObjectURL(blob));
+  }
+  dispose(I.scene); return out;
+ }}));
+ shotCache.set(L.id, p); pump(); return p;
 }
 async function pump() {
  if (busy) return; busy = true;
- try { await init(); } catch (e) { while (queue.length) { const j = queue.shift(); cache.delete(j.L.id); j.rej(e); } busy = false; return; }
+ try { await init(); } catch (e) { while (queue.length) { const j = queue.shift(); cache.delete(j.key); shotCache.delete(j.key.slice(1)); j.rej(e); } busy = false; return; }
  while (queue.length) {
   const j = queue.shift();
-  try {
-   const {scene, cam} = build(j.L); ren.render(scene, cam);
-   const blob = await new Promise(r => ren.domElement.toBlob(r, 'image/jpeg', .86));
-   dispose(scene); j.res(URL.createObjectURL(blob));
-  } catch (e) { cache.delete(j.L.id); j.rej(e); }
+  try { j.res(await j.run()); } catch (e) { cache.delete(j.key); shotCache.delete(j.key.slice(1)); j.rej(e); }
   await new Promise(r => setTimeout(r, 0)); // отдаём кадр браузеру
  }
  busy = false;
@@ -296,5 +316,5 @@ function unhover() {
  cancelAnimationFrame(me.raf);
  if (me.scene) { const sc = me.scene; me.cv.classList.remove('on'); setTimeout(() => { if (!live || live.cv !== me.cv) me.cv.remove(); dispose(sc); }, 260); }
 }
-window.House3D = {thumb, hover, unhover, init, build: L => build(L), setupRen: r => setupRen(r), dispose: s => dispose(s), rng};
+window.House3D = {thumb, roomShots, cached: id => done.get(id), hover, unhover, init, build: L => build(L), setupRen: r => setupRen(r), dispose: s => dispose(s), rng};
 }
