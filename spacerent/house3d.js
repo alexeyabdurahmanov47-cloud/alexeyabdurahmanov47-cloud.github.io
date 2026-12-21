@@ -18,8 +18,11 @@ async function init() {
  if (ready) return ready;
  ready = (async () => {
   await loadScript(THREE_URL); T = THREE;
-  const c = document.createElement('canvas'); c.width = RW; c.height = RH;
-  ren = new T.WebGLRenderer({canvas: c, antialias: true, preserveDrawingBuffer: true});
+  // Пробуем несколько вариантов: на слабых видеокартах и после сбоя GPU помогает режим без сглаживания
+  const opts = [{antialias: true}, {antialias: false}, {antialias: false, powerPreference: 'low-power'}, {antialias: false, precision: 'mediump', powerPreference: 'low-power'}];
+  let err;
+  for (const o of opts) { const c = document.createElement('canvas'); c.width = RW; c.height = RH; try { ren = new T.WebGLRenderer({canvas: c, preserveDrawingBuffer: true, ...o}); err = null; break; } catch (e) { err = e; } }
+  if (err) { ready = null; throw err; }
   setupRen(ren); ren.setPixelRatio(1); ren.setSize(RW, RH, false);
  })();
  return ready;
