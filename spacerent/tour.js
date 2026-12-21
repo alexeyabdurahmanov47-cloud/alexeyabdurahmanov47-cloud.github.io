@@ -161,7 +161,7 @@ async function openTour(box, L, t, ui) {
   ren.toneMappingExposure = 1.05 - .55 * nightV; limits(3, 220, 1.5);
   const far = ext.camPos.clone().sub(ext.target).multiplyScalar(1.6).add(ext.target);
   if (!close) { cam.position.copy(far); ctl.target.copy(ext.target); cam.fov = 40; cam.updateProjectionMatrix(); }
-  fly(ext.focus.cam, ext.focus.pos, close ? 1400 : 2600);
+  fly(ext.focus.cam, ext.focus.pos, close ? 1400 : 2600, () => ui.arrived?.());
  }
  function showPlan() {
   const from = mode;

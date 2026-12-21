@@ -206,10 +206,10 @@ const photoHTML = (l, v = 0) => {
  return p ? `<img src="/_blob/${encodeURIComponent(p)}" alt="${esc(lTitle(l))}" loading="lazy" onload="this.parentNode.classList.remove('skel')">` : `<div style="display:grid;place-items:center;height:100%;color:#9aa3c7;font-weight:700">${esc(t('noPhoto'))}</div>`;
 };
 function card(l) {
- const tags = (l.demo ? '' : `<span class="tag host">${esc(t('hostBadge'))}</span>`) + (l.has3d || l.tour ? `<span class="tag t3d">${esc(t('d3'))}</span>` : '') + (l.status === 'pending' ? `<span class="tag">${esc(t('pending'))}</span>` : '');
+ const tags = (l.demo ? '' : `<span class="tag host">${esc(t('hostBadge'))}</span>`) + (!l.demo && l.tour ? `<span class="tag t3d">${esc(t('d3'))}</span>` : '') + (l.status === 'pending' ? `<span class="tag">${esc(t('pending'))}</span>` : '');
  const rate = l.rating ? `★ ${l.rating.toFixed(1)}` : '';
  const d = l._d && l._show ? `<span>${esc(t('km', {d: l._d < 10 ? l._d.toFixed(1) : Math.round(l._d)}))}</span>` : '';
- return `<article class="card" tabindex="0" role="button" data-id="${esc(l.id)}" aria-label="${esc(lTitle(l))}"><div class="ph${(l.demo && !House3D.cached(l.id)) || (!l.demo && l.photos?.length) ? ' skel' : ''}">${l.demo ? (House3D.cached(l.id) ? `<img class="r3d ok" alt="${esc(lTitle(l))}" data-r="${esc(l.id)}" src="${House3D.cached(l.id)}">` : `<img class="r3d" alt="${esc(lTitle(l))}" data-r="${esc(l.id)}">`) + '<img class="scrub" alt=""><div class="dots"><i class="on"></i><i></i><i></i><i></i></div>' : photoHTML(l)}<div class="tags">${tags}</div><button type="button" class="fav" aria-label="${esc(t('favAdd'))}" aria-pressed="${FAV.has(l.id)}"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3.3 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg></button></div><div class="cb"><h3>${esc(lTitle(l))}</h3><div class="loc">${esc(lCity(l))}, ${esc(cname(l.cc))} · ${esc(t('roomsF', {n: l.rooms}))} · ${esc(t('guestsF', {n: l.guests}))}</div><div class="loc">${d}</div><div class="row"><span class="price">${esc(money(l.usd))} <small>${esc(t('perNight'))}</small></span><span class="rate">${esc(rate)}</span></div></div></article>`;
+ return `<article class="card" tabindex="0" role="button" data-id="${esc(l.id)}" aria-label="${esc(lTitle(l))}"><div class="ph${(l.demo && !House3D.cached(l.id)) || (!l.demo && l.photos?.length) ? ' skel' : ''}">${l.demo ? (House3D.cached(l.id) ? `<img class="r3d ok" alt="${esc(lTitle(l))}" data-r="${esc(l.id)}" src="${House3D.cached(l.id)}">` : `<img class="r3d" alt="${esc(lTitle(l))}" data-r="${esc(l.id)}">`) + `<img class="scrub" alt=""><div class="dots"><i class="on"></i><i></i><i></i><i></i></div><span class="go3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3L18.7 8 12 11.7 5.3 8zM5 9.7l6 3.3v6.7l-6-3.3zm8 10V13l6-3.3v6.7z" fill="currentColor"/></svg>${esc(t('v3go'))}</span>` : photoHTML(l)}<div class="tags">${tags}</div><button type="button" class="fav" aria-label="${esc(t('favAdd'))}" aria-pressed="${FAV.has(l.id)}"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3.3 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg></button></div><div class="cb"><h3>${esc(lTitle(l))}</h3><div class="loc">${esc(lCity(l))}, ${esc(cname(l.cc))} · ${esc(t('roomsF', {n: l.rooms}))} · ${esc(t('guestsF', {n: l.guests}))}</div><div class="loc">${d}</div><div class="row"><span class="price">${esc(money(l.usd))} <small>${esc(t('perNight'))}</small></span><span class="rate">${esc(rate)}</span></div></div></article>`;
 }
 let cur_R = [], io;
 function render(append) {
@@ -257,7 +257,9 @@ function setActive(id) { document.querySelectorAll('#list .card.on').forEach(c =
 $('list').addEventListener('click', e => {
  const f = e.target.closest('.fav');
  if (f) { e.stopPropagation(); const id = f.closest('.card').dataset.id; FAV.has(id) ? FAV.delete(id) : FAV.add(id); saveFav(); f.setAttribute('aria-pressed', FAV.has(id)); f.classList.remove('pop'); void f.offsetWidth; if (FAV.has(id)) f.classList.add('pop'); haptic(); if ($('favN')) $('favN').textContent = FAV.size || ''; if (S.favOnly) render(); return; }
- const c = e.target.closest('.card'); if (c) openListing(byId(c.dataset.id), c);
+ const c = e.target.closest('.card'); if (!c) return;
+ if (matchMedia('(hover: none)').matches && !RM.matches) { const ph = c.querySelector('.ph img.r3d'); if (ph) { ph.animate([{transform: 'scale(1)'}, {transform: 'scale(1.18)'}], {duration: 320, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards'}); setTimeout(() => openListing(byId(c.dataset.id), c), 300); return; } }
+ openListing(byId(c.dataset.id), c);
 });
 $('list').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('card')) { e.preventDefault(); openListing(byId(e.target.dataset.id), e.target); } });
 $('list').addEventListener('pointerover', e => { const c = e.target.closest('.card'); if (c) setActive(c.dataset.id); });
@@ -380,13 +382,15 @@ async function startViewer(l) {
  const label = rooms.map(x => { cnt[x.k] = (cnt[x.k] || 0) + 1; return t('rm_' + x.k) + (tot[x.k] > 1 ? ' ' + cnt[x.k] : ''); });
  const fade = () => { box.classList.add('fade'); setTimeout(() => box.classList.remove('fade'), 380); };
  const ui = {
-  mode: m => { $('vOut').setAttribute('aria-pressed', m === 'ext'); $('vIn').hidden = m !== 'ext'; $('vPlan').hidden = m === 'ext'; $('vPlan').setAttribute('aria-pressed', m === 'plan'); $('vRooms').hidden = m === 'ext'; },
+  arrived: () => $('vIn')?.classList.add('pulse'),
+  mode: m => { $('vIn')?.classList.remove('pulse'); $('vOut').setAttribute('aria-pressed', m === 'ext'); $('vIn').hidden = m !== 'ext'; $('vPlan').hidden = m === 'ext'; $('vPlan').setAttribute('aria-pressed', m === 'plan'); $('vRooms').hidden = m === 'ext'; },
   room: x => {
    const c = $('vCard'); document.querySelectorAll('#vRooms button').forEach(b => b.setAttribute('aria-pressed', x ? +b.dataset.i === Tour.cur?.rooms.indexOf(x) : false));
    document.querySelectorAll('#planSvg rect.r').forEach(r => r.classList.toggle('on', !!x && +r.dataset.i === Tour.cur?.rooms.indexOf(x)));
    if (!x) { c.hidden = true; return; }
    const i = Tour.cur.rooms.indexOf(x);
-   c.innerHTML = `<h3>${esc(label[i] || t('rm_' + x.k))}</h3><div class="va">${esc(t('area2', {n: x.area}))}</div><b>${esc(t('v_why'))}</b><p>${esc(t('rd_' + x.k))}</p><b>${esc(t('v_what'))}</b><ul>${t('rf_' + x.k).split('|').map(f => `<li>${esc(f)}</li>`).join('')}</ul>`;
+   c.innerHTML = `<h3>${esc(label[i] || t('rm_' + x.k))}</h3><div class="va">${esc(t('area2', {n: x.area}))}</div><b>${esc(t('v_why'))}</b><p>${esc(t('rd_' + x.k))}</p><b>${esc(t('v_what'))}</b><ul>${t('rf_' + x.k).split('|').map(f => `<li>${esc(f)}</li>`).join('')}</ul><div class="vnav"><button type="button" id="rPrev"${i === 0 ? ' disabled' : ''}>← ${esc(t('v_prev'))}</button><button type="button" id="rNext"${i >= Tour.cur.rooms.length - 1 ? ' disabled' : ''}>${esc(t('v_next'))} →</button></div>`;
+   $('rPrev').onclick = () => Tour.cur.room(i - 1); $('rNext').onclick = () => Tour.cur.room(i + 1);
    c.hidden = false;
   }};
  House3D.thumb(l).then(u => { const im = $('ext'); if (im) { im.onload = () => im.classList.add('ok'); im.src = u; } }).catch(() => {});
@@ -403,6 +407,7 @@ async function startViewer(l) {
   drawPlan(tr);
  } catch (e) {
   if (!$('v3')) return; box.hidden = true; $('gal').hidden = false; if ($('gNav')) $('gNav').hidden = false;
+  const n = document.createElement('p'); n.className = 'note'; n.style.color = '#ffd23f'; n.textContent = t('v_fail') + ' (' + String(e && e.message || e).slice(0, 120) + ')'; $('gal').after(n);
  }
 }
 

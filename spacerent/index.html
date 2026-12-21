@@ -108,7 +108,9 @@ header nav .ind{position:absolute;left:0;bottom:2px;height:3px;border-radius:3px
 .card:hover .ph>img.r3d{transform:scale(1.04)}
 .scrub{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;opacity:0;transition:opacity .18s;pointer-events:none}
 .scrub.on{opacity:1}
-.dots{position:absolute;left:10px;right:10px;bottom:8px;display:flex;gap:4px;z-index:3;opacity:0;transition:opacity .2s}
+.go3d{position:absolute;left:10px;bottom:10px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(5,7,11,.78);color:#fff;font-size:12px;font-weight:800;pointer-events:none;border:1px solid rgba(255,210,63,.6)}.go3d svg{width:15px;height:15px;color:#ffd23f}
+.card:hover .go3d{background:#ffd23f;color:#05070b}.card:hover .go3d svg{color:#05070b}
+.dots{position:absolute;left:128px;right:10px;bottom:18px;display:flex;gap:4px;z-index:3;opacity:0;transition:opacity .2s}
 .card:hover .dots{opacity:1}
 .dots i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.4)}
 .dots i.on{background:#fff}
@@ -493,6 +495,9 @@ dialog#dlg::backdrop{background:rgba(2,3,8,.8)}
 .vtop button,.vrooms button{min-height:38px;border-radius:999px;border:1px solid var(--line);background:rgba(5,7,11,.85);padding:0 14px;font-size:14px;font-weight:700;color:var(--ink)}
 .vtop button[aria-pressed=true],.vrooms button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#05070b}
 #vIn{background:var(--acc2);border-color:var(--acc2);color:#05070b}
+#vIn.pulse{animation:vpulse 1.4s ease-in-out infinite}
+@keyframes vpulse{0%,100%{box-shadow:0 0 0 0 rgba(47,191,113,.7)}50%{box-shadow:0 0 0 10px rgba(47,191,113,0)}}
+.vnav{display:flex;gap:6px;margin-top:10px}.vnav button{flex:1;min-height:38px;border-radius:999px;border:1px solid var(--line);background:#0b1222;font-weight:700;font-size:13px}.vnav button:disabled{opacity:.35}
 .vrooms{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;align-items:center}
 .vrooms span{font-size:12px;font-weight:800;color:var(--mute);flex:none}
 .vrooms button{flex:none}
