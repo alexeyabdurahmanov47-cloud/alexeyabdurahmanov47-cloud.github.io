@@ -270,6 +270,7 @@ const dlg = $('dlg');
 function nights() { const a = new Date($('fIn').value), b = new Date($('fOut').value); const n = Math.round((b - a) / 864e5); return n > 0 ? n : 1; }
 function openListing(l, cardEl) {
  if (!l) return;
+ RECENT = [l.id, ...RECENT.filter(x => x !== l.id)].slice(0, 8); store.set('recent', JSON.stringify(RECENT));
  haptic();
  if (tg?.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(closeDlg); }
  const go = () => { fillDialog(l); if (!dlg.open) dlg.showModal(); heroG.paused = mapG.paused = true; };
@@ -627,6 +628,34 @@ function renderDest() {
   return `<button class="dcard tilt holo curtain" data-c="${c.i}" style="--a:${DCOL[i][0]};--b:${DCOL[i][1]}"><span class="dn2">${esc(cityName(c))}</span><span class="dc">${esc(cname(c.cc))} · ${esc(t('found', {n: L.length}))}</span>${isFinite(min) ? `<span class="dp">${esc(t('fromP', {p: money(min)}))}</span>` : ''}</button>`; }).join('');
 }
 $('dest').onclick = e => { const b = e.target.closest('.dcard'); if (!b) return; const c = CITIES[+b.dataset.c]; setCountry(c.cc, false); setCity(c.i, true); $('catalog').scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth'}); };
+
+// ---------- Боковая панель ----------
+let RECENT = []; try { RECENT = JSON.parse(store.get('recent') || '[]'); } catch (e) {}
+let sideRet = null;
+function setSide(open) {
+ document.body.classList.toggle('side-open', open);
+ $('side').setAttribute('aria-hidden', !open); $('side').inert = !open; $('burger').setAttribute('aria-expanded', open);
+ if (open) { sideRet = document.activeElement; renderSide(); setTimeout(() => $('sClose').focus(), 50); haptic(); } else sideRet?.focus?.();
+}
+function renderSide() {
+ $('sFavN').textContent = FAV.size || '';
+ const ids = RECENT.map(byId).filter(Boolean).slice(0, 5);
+ $('recent').innerHTML = ids.length ? ids.map(l => `<button type="button" data-id="${esc(l.id)}">${House3D.cached(l.id) ? `<img src="${House3D.cached(l.id)}" alt="">` : '<i></i>'}<span>${esc(lTitle(l))}<small>${esc(money(l.usd))} ${esc(t('perNight'))}</small></span></button>`).join('') : `<p class="note" style="padding:0 12px;margin:0">${esc(t('side_none'))}</p>`;
+ const sync = (a, b) => { $(b).innerHTML = $(a).innerHTML; $(b).value = $(a).value; };
+ sync('lang', 'sLang'); sync('cur', 'sCur');
+ const y = scrollY + innerHeight * .4; let best = null;
+ document.querySelectorAll('#snav a:not(#sFav)').forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s && s.offsetTop <= y) best = a; });
+ document.querySelectorAll('#snav a').forEach(a => a.classList.toggle('on', a === best));
+}
+$('burger').onclick = () => setSide(true);
+$('sClose').onclick = () => setSide(false);
+$('scrim').onclick = () => setSide(false);
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('side-open')) setSide(false); });
+$('side').addEventListener('keydown', e => { if (e.key !== 'Tab') return; const f = [...$('side').querySelectorAll('a,button,select')]; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
+$('snav').onclick = e => { const a = e.target.closest('a'); if (!a) return; if (a.id === 'sFav') { S.favOnly = true; fillFilters(); render(); } setSide(false); };
+$('recent').onclick = e => { const b = e.target.closest('button[data-id]'); if (!b) return; setSide(false); setTimeout(() => openListing(byId(b.dataset.id)), 250); };
+$('sLang').onchange = e => { $('lang').value = e.target.value; $('lang').dispatchEvent(new Event('change')); renderSide(); };
+$('sCur').onchange = e => { $('cur').value = e.target.value; $('cur').dispatchEvent(new Event('change')); renderSide(); };
 
 // ---------- Техподдержка ----------
 function setupSupport() {
