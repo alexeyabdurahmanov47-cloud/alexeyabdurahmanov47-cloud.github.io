@@ -44,7 +44,7 @@ class Globe {
   this.raf = requestAnimationFrame(loop);
  }
  resize() {
-  const r = this.c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5);
+  const r = this.c.getBoundingClientRect(), d = window.PERF && PERF.lite ? 1 : Math.min(devicePixelRatio || 1, 1.5);
   this.W = r.width; this.H = r.height; this.d = d;
   for (const [cv, cx] of [[this.c, this.ctx], [this.bc, this.bctx]]) { cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d)); cx.setTransform(d, 0, 0, d, 0, 0); }
   this.key = ''; this.dirty = true;
@@ -128,7 +128,7 @@ class Globe {
   const moving = !!this.anim || this.ptr.size > 0 || t - this.lastWheel < 180;
   if (!moving && this.wasMoving) { this.key = ''; this.dirty = true; }
   this.moving = moving || spin;
-  if (spin && t - this.lastDraw < 33) return; // фоновое вращение — 30 кадров/с
+  if (spin && t - this.lastDraw < (window.PERF && PERF.lite ? 66 : 33)) return; // фоновое вращение — 30 кадров/с
   if (this.dirty) { this.dirty = false; this.lastDraw = t; this.wasMoving = moving; this.draw(t); }
  }
  hoverAt(x, y) {
@@ -168,7 +168,7 @@ class Globe {
   const R = this.R * this.k, [cx, cy] = this.pr.translate(), k = this.k, mapMode = k > 3;
   const ce = this.center(), va = this.viewAngle();
   ctx.clearRect(0, 0, W, H);
-  if (this.o.stars !== false && R < W * 2) { for (const s of this.stars) { ctx.globalAlpha = .2 + .6 * s[3]; ctx.fillStyle = s[3] > .85 ? '#ffe9a8' : s[3] > .7 ? '#bcd3ff' : '#eef2f8'; ctx.fillRect(s[0] * W, s[1] * H, s[2], s[2]); } ctx.globalAlpha = 1; }
+  if (this.o.stars !== false && R < W * 2 && !(window.PERF && PERF.lite)) { for (const s of this.stars) { ctx.globalAlpha = .2 + .6 * s[3]; ctx.fillStyle = s[3] > .85 ? '#ffe9a8' : s[3] > .7 ? '#bcd3ff' : '#eef2f8'; ctx.fillRect(s[0] * W, s[1] * H, s[2], s[2]); } ctx.globalAlpha = 1; }
   if (R < W * 3) {
    const g = ctx.createRadialGradient(cx, cy, R * .96, cx, cy, R * 1.18);
    g.addColorStop(0, 'rgba(110,170,255,.55)'); g.addColorStop(1, 'rgba(110,170,255,0)');

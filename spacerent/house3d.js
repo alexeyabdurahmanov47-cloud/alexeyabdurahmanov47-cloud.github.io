@@ -27,7 +27,7 @@ async function init() {
  })();
  return ready;
 }
-function setupRen(r) { r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; }
+function setupRen(r) { r.shadowMap.enabled = !(window.PERF && PERF.lite); r.shadowMap.type = T.PCFShadowMap; r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; }
 
 // ---------- Текстуры ----------
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; }
@@ -252,6 +252,7 @@ function dispose(scene) { scene.traverse(o => { o.geometry?.dispose(); const m =
 // ---------- Очередь статичных рендеров ----------
 const done = new Map(), shotCache = new Map();
 function thumb(L) {
+ if (window.PERF && PERF.no3d) return Promise.reject(new Error('no3d'));
  if (cache.has(L.id)) return cache.get(L.id);
  const p = new Promise((res, rej) => queue.push({key: L.id, res, rej, run: async () => {
   const {scene, cam} = build(L); ren.render(scene, cam);
@@ -262,6 +263,7 @@ function thumb(L) {
 }
 // Снимки трёх комнат для быстрого превью (по наведению)
 function roomShots(L) {
+ if (window.PERF && PERF.no3d) return Promise.reject(new Error('no3d'));
  if (shotCache.has(L.id)) return shotCache.get(L.id);
  const p = new Promise((res, rej) => queue.unshift({key: 's' + L.id, res, rej, run: async () => {
   const I = Tour.buildInterior(L), indoor = I.rooms.filter(x => x.k !== 'hall' && x.k !== 'terrace' && x.k !== 'balcony' && x.k !== 'bath');
@@ -285,7 +287,7 @@ async function pump() {
  while (queue.length && !wantOwn) {
   const j = queue.shift();
   try { j.res(await j.run()); } catch (e) { cache.delete(j.key); shotCache.delete(j.key.slice(1)); j.rej(e); }
-  await new Promise(r => setTimeout(r, 0)); // отдаём кадр браузеру
+  await new Promise(r => setTimeout(r, window.PERF && PERF.lite ? 120 : 16)); // отдаём кадры браузеру
  }
  busy = false;
 }

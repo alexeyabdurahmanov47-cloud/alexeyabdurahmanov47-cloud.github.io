@@ -5,6 +5,7 @@
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const FINE = matchMedia('(hover: hover) and (pointer: fine)');
 const wide = () => innerWidth > 900;
+const LITE = () => window.PERF && PERF.lite;
 const $ = id => document.getElementById(id);
 
 // Прогресс чтения
@@ -51,7 +52,7 @@ const watch = () => {
 // 3D-наклон, блик и подсветка панелей за курсором
 let tiltEl = null;
 document.addEventListener('pointermove', e => {
- if (!FINE.matches || RM.matches) return;
+ if (!FINE.matches || RM.matches || LITE()) return;
  const t = e.target.closest?.('.tilt');
  if (tiltEl && tiltEl !== t) { tiltEl.style.transform = ''; tiltEl.classList.remove('tilting'); }
  tiltEl = t;
@@ -71,7 +72,7 @@ function particles(host) {
  host.addEventListener('pointerleave', () => { mx = my = -999; });
  new IntersectionObserver(es => { on = es[0].isIntersecting; if (on) requestAnimationFrame(step); }).observe(host);
  function step() {
-  if (!on || RM.matches) return;
+  if (!on || RM.matches || LITE()) return;
   g.clearRect(0, 0, W, H);
   for (const p of P) {
    p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1;
@@ -89,7 +90,7 @@ const pinSec = $('dests'), track = $('dest');
 let pinOn = false, over = 0;
 function pinSetup() {
  if (!pinSec || !track) return;
- pinOn = wide() && !RM.matches;
+ pinOn = wide() && !RM.matches && !LITE();
  pinSec.classList.toggle('pinned', pinOn);
  if (!pinOn) { pinSec.style.height = ''; track.style.transform = ''; return; }
  over = Math.max(0, track.scrollWidth - track.parentElement.clientWidth);
@@ -109,10 +110,10 @@ function frame() {
  if (y !== lastY) {
   lastY = y;
   const h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
-  if (!RM.matches && wide()) document.querySelectorAll('[data-depth]').forEach(el => { const r = el.parentElement.getBoundingClientRect(); const c = r.top + r.height / 2 - innerHeight / 2; el.style.transform = `translate3d(0,${(-c * +el.dataset.depth).toFixed(1)}px,0)`; });
+  if (!RM.matches && !LITE() && wide()) document.querySelectorAll('[data-depth]').forEach(el => { const r = el.parentElement.getBoundingClientRect(); const c = r.top + r.height / 2 - innerHeight / 2; el.style.transform = `translate3d(0,${(-c * +el.dataset.depth).toFixed(1)}px,0)`; });
   if (pinOn) { const r = pinSec.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight))); track.style.transform = `translate3d(${-p * over}px,0,0)`; $('destBar') && ($('destBar').style.transform = `scaleX(${p})`); }
  }
- if (moving && !RM.matches) {
+ if (moving && !RM.matches && !LITE()) {
   let still = true;
   blobs.forEach((b, i) => { const k = [.05, .03, .02][i]; b.x += (tx - b.x) * k; b.y += (ty - b.y) * k; if (Math.abs(tx - b.x) > .5) still = false; b.el.style.transform = `translate3d(${b.x - 300}px,${b.y - 300}px,0)`; });
   if (still) moving = false;
@@ -121,6 +122,12 @@ function frame() {
 }
 requestAnimationFrame(frame);
 
+// Если первые секунды страница рисуется медленно (< 35 кадров/с) — включаем облегчённый режим сами
+if (window.PERF && PERF.auto && !PERF.lite) {
+ let n = 0, t0 = 0;
+ const probe = t => { if (!t0) t0 = t; n++; if (t - t0 < 2500) return requestAnimationFrame(probe); const fps = n * 1000 / (t - t0); if (fps < 35) { PERF.lite = true; document.documentElement.classList.add('lite'); pinSetup(); dispatchEvent(new Event('perf-lite')); } };
+ addEventListener('load', () => setTimeout(() => requestAnimationFrame(probe), 1500));
+}
 window.FX = {split, watch, pinSetup, particles};
 addEventListener('load', () => { pinSetup(); watch(); });
 particles($('how'));

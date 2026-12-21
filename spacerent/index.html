@@ -5,6 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SpaceRent</title>
 <meta name="claude:search" content="SpaceRent is a worldwide apartment rental site prototype with a large interactive 3D globe that zooms into a detailed map of countries, regions and cities, country and city filters, a catalogue with a sticky map, a currency converter and a language switch. People search with an AI assistant, open listings with a 3D dollhouse tour and day-night slider, and hosts sign in to publish their own listings. Black, blue, green and yellow design, similar to Airbnb or Booking.">
+<script>
+/* Определяем мощность устройства: слабое железо или браузер без 3D-ускорения → облегчённый режим */
+(function () {
+ var pref = null, soft = false, mem = navigator.deviceMemory || 8, cpu = navigator.hardwareConcurrency || 8;
+ try { pref = localStorage.getItem('sr_lite'); } catch (e) {}
+ try {
+  var c = document.createElement('canvas'), gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+  if (!gl) soft = true; else {
+   var d = gl.getExtension('WEBGL_debug_renderer_info'), r = d ? String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)) : '';
+   if (/swiftshader|llvmpipe|software|basic render/i.test(r)) soft = true;
+   var l = gl.getExtension('WEBGL_lose_context'); if (l) l.loseContext();
+  }
+ } catch (e) { soft = true; }
+ var auto = soft || mem <= 4 || cpu <= 4 || matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var lite = pref === '1' ? true : pref === '0' ? false : auto;
+ window.PERF = {lite: lite, soft: soft, no3d: soft, auto: pref === null};
+ document.documentElement.classList.toggle('lite', lite);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap">
 <style>
@@ -55,7 +74,7 @@ header nav a:hover{background:#121c36}
 <style>
 /* ---- эффекты ---- */
 #progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:60;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#3a7bff,#2fbf71,#ffd23f)}
-.blob{position:fixed;left:0;top:0;width:600px;height:600px;border-radius:50%;pointer-events:none;z-index:-1;filter:blur(30px);opacity:.5;will-change:transform;transform:translate3d(calc(50vw - 300px),-200px,0)}
+.blob{position:fixed;left:0;top:0;width:600px;height:600px;border-radius:50%;pointer-events:none;z-index:-1;opacity:.5;contain:strict;will-change:transform;transform:translate3d(calc(50vw - 300px),-200px,0)}
 .blob.b1{background:radial-gradient(circle,rgba(58,123,255,.35),transparent 62%)}
 .blob.b2{background:radial-gradient(circle,rgba(47,191,113,.28),transparent 62%)}
 .blob.b3{background:radial-gradient(circle,rgba(255,210,63,.16),transparent 62%)}
@@ -145,6 +164,17 @@ header nav .ind{position:absolute;left:0;bottom:2px;height:3px;border-radius:3px
 .plan rect.r:hover,.plan rect.r.on{fill:rgba(255,210,63,.35)}
 .plan text{font:700 11px Manrope,sans-serif;fill:#eef2f8;pointer-events:none}
 @media(max-width:900px){.blob{display:none}}
+/* облегчённый режим */
+.lite .blob,.lite .pfx,.lite .orb{display:none!important}
+.lite .holo::after{display:none}
+.lite .tilt{transform:none!important}
+.lite .filters.stuck{backdrop-filter:none;-webkit-backdrop-filter:none;background-color:rgba(8,13,26,.97)}
+.lite .card .ph>img{animation:none!important}
+.lite .skel{animation:none}
+.lite #v3.fade>canvas{transition:none}
+.lite .go3d.no{display:none}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:700;padding:8px 12px;border:1px solid var(--line);border-radius:12px}
+.lrow input{width:22px;height:22px;accent-color:#ffd23f}
 </style>
 <style>
 /* ---- боковая панель ---- */
@@ -191,6 +221,7 @@ body.side-open #scrim{opacity:1;pointer-events:auto}
  <div class="ssec" data-t="side_recent">Недавно смотрели</div>
  <div class="recent" id="recent"></div>
  <div class="sfoot">
+  <label class="lrow"><span data-t="liteMode">Облегчённый режим (меньше эффектов)</span><input type="checkbox" id="sLite"></label>
   <div class="pick"><select id="sLang" aria-label="Язык"></select><select id="sCur" aria-label="Валюта"></select></div>
  </div>
 </aside>

@@ -209,7 +209,7 @@ function card(l) {
  const tags = (l.demo ? '' : `<span class="tag host">${esc(t('hostBadge'))}</span>`) + (!l.demo && l.tour ? `<span class="tag t3d">${esc(t('d3'))}</span>` : '') + (l.status === 'pending' ? `<span class="tag">${esc(t('pending'))}</span>` : '');
  const rate = l.rating ? `★ ${l.rating.toFixed(1)}` : '';
  const d = l._d && l._show ? `<span>${esc(t('km', {d: l._d < 10 ? l._d.toFixed(1) : Math.round(l._d)}))}</span>` : '';
- return `<article class="card" tabindex="0" role="button" data-id="${esc(l.id)}" aria-label="${esc(lTitle(l))}"><div class="ph${(l.demo && !House3D.cached(l.id)) || (!l.demo && l.photos?.length) ? ' skel' : ''}">${l.demo ? (House3D.cached(l.id) ? `<img class="r3d ok" alt="${esc(lTitle(l))}" data-r="${esc(l.id)}" src="${House3D.cached(l.id)}">` : `<img class="r3d" alt="${esc(lTitle(l))}" data-r="${esc(l.id)}">`) + `<img class="scrub" alt=""><div class="dots"><i class="on"></i><i></i><i></i><i></i></div><span class="go3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3L18.7 8 12 11.7 5.3 8zM5 9.7l6 3.3v6.7l-6-3.3zm8 10V13l6-3.3v6.7z" fill="currentColor"/></svg>${esc(t('v3go'))}</span>` : photoHTML(l)}<div class="tags">${tags}</div><button type="button" class="fav" aria-label="${esc(t('favAdd'))}" aria-pressed="${FAV.has(l.id)}"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3.3 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg></button></div><div class="cb"><h3>${esc(lTitle(l))}</h3><div class="loc">${esc(lCity(l))}, ${esc(cname(l.cc))} · ${esc(t('roomsF', {n: l.rooms}))} · ${esc(t('guestsF', {n: l.guests}))}</div><div class="loc">${d}</div><div class="row"><span class="price">${esc(money(l.usd))} <small>${esc(t('perNight'))}</small></span><span class="rate">${esc(rate)}</span></div></div></article>`;
+ return `<article class="card" tabindex="0" role="button" data-id="${esc(l.id)}" aria-label="${esc(lTitle(l))}"><div class="ph${(l.demo && !House3D.cached(l.id)) || (!l.demo && l.photos?.length) ? ' skel' : ''}">${l.demo ? (House3D.cached(l.id) ? `<img class="r3d ok" alt="${esc(lTitle(l))}" data-r="${esc(l.id)}" src="${House3D.cached(l.id)}">` : `<img class="r3d" alt="${esc(lTitle(l))}" data-r="${esc(l.id)}">`) + `<img class="scrub" alt=""><div class="dots"><i class="on"></i><i></i><i></i><i></i></div><span class="go3d${window.PERF && PERF.no3d ? ' no' : ''}"${window.PERF && PERF.no3d ? ' hidden' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3L18.7 8 12 11.7 5.3 8zM5 9.7l6 3.3v6.7l-6-3.3zm8 10V13l6-3.3v6.7z" fill="currentColor"/></svg>${esc(t('v3go'))}</span>` : photoHTML(l)}<div class="tags">${tags}</div><button type="button" class="fav" aria-label="${esc(t('favAdd'))}" aria-pressed="${FAV.has(l.id)}"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3.3 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg></button></div><div class="cb"><h3>${esc(lTitle(l))}</h3><div class="loc">${esc(lCity(l))}, ${esc(cname(l.cc))} · ${esc(t('roomsF', {n: l.rooms}))} · ${esc(t('guestsF', {n: l.guests}))}</div><div class="loc">${d}</div><div class="row"><span class="price">${esc(money(l.usd))} <small>${esc(t('perNight'))}</small></span><span class="rate">${esc(rate)}</span></div></div></article>`;
 }
 let cur_R = [], io;
 function render(append) {
@@ -378,6 +378,7 @@ function drawPlan(tr) {
 // 3D-осмотр: подлёт, вход, план, комнаты, карточка комнаты
 async function startViewer(l) {
  const box = $('v3'); if (!box) return;
+ if (window.PERF && PERF.no3d) { box.hidden = true; $('gal').hidden = false; if ($('gNav')) $('gNav').hidden = false; const n = document.createElement('p'); n.className = 'note'; n.style.color = '#ffd23f'; n.textContent = t('no3dNote'); $('gal').after(n); return; }
  const rooms = Tour.roomList(l), cnt = {}, tot = {};
  rooms.forEach(x => tot[x.k] = (tot[x.k] || 0) + 1);
  const label = rooms.map(x => { cnt[x.k] = (cnt[x.k] || 0) + 1; return t('rm_' + x.k) + (tot[x.k] > 1 ? ' ' + cnt[x.k] : ''); });
@@ -642,7 +643,7 @@ function renderSide() {
  const ids = RECENT.map(byId).filter(Boolean).slice(0, 5);
  $('recent').innerHTML = ids.length ? ids.map(l => `<button type="button" data-id="${esc(l.id)}">${House3D.cached(l.id) ? `<img src="${House3D.cached(l.id)}" alt="">` : '<i></i>'}<span>${esc(lTitle(l))}<small>${esc(money(l.usd))} ${esc(t('perNight'))}</small></span></button>`).join('') : `<p class="note" style="padding:0 12px;margin:0">${esc(t('side_none'))}</p>`;
  const sync = (a, b) => { $(b).innerHTML = $(a).innerHTML; $(b).value = $(a).value; };
- sync('lang', 'sLang'); sync('cur', 'sCur');
+ sync('lang', 'sLang'); sync('cur', 'sCur'); $('sLite').checked = !!(window.PERF && PERF.lite);
  const y = scrollY + innerHeight * .4; let best = null;
  document.querySelectorAll('#snav a:not(#sFav)').forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s && s.offsetTop <= y) best = a; });
  document.querySelectorAll('#snav a').forEach(a => a.classList.toggle('on', a === best));
@@ -654,8 +655,11 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.class
 $('side').addEventListener('keydown', e => { if (e.key !== 'Tab') return; const f = [...$('side').querySelectorAll('a,button,select')]; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
 $('snav').onclick = e => { const a = e.target.closest('a'); if (!a) return; if (a.id === 'sFav') { S.favOnly = true; fillFilters(); render(); } setSide(false); };
 $('recent').onclick = e => { const b = e.target.closest('button[data-id]'); if (!b) return; setSide(false); setTimeout(() => openListing(byId(b.dataset.id)), 250); };
+$('sLite').onchange = e => { store.set('lite', e.target.checked ? '1' : '0'); location.reload(); };
 $('sLang').onchange = e => { $('lang').value = e.target.value; $('lang').dispatchEvent(new Event('change')); renderSide(); };
 $('sCur').onchange = e => { $('cur').value = e.target.value; $('cur').dispatchEvent(new Event('change')); renderSide(); };
+
+addEventListener('perf-lite', () => [heroG, mapG, pickG].forEach(g => g.resize()));
 
 // ---------- Техподдержка ----------
 function setupSupport() {
